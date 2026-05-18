@@ -26,7 +26,9 @@ public class SessionFilter implements Filter {
 
 
         String urlPath = req.getRequestURI();
-        String[] freeUrls = {"/users/login", "/users/register"};
+        String[] freeUrls = {"/users/login", "/users/register","/swagger-ui",
+                "/swagger-ui.html",
+                "/v3/api-docs"};
 
         boolean isAuth = true;
         for (String freeUrl : freeUrls) {
