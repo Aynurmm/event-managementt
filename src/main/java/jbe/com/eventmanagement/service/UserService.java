@@ -5,6 +5,8 @@ import jbe.com.eventmanagement.dto.request.LoginRequestDTO;
 import jbe.com.eventmanagement.dto.request.RegisterRequestDTO;
 import jbe.com.eventmanagement.dto.response.UserResponseDTO;
 import jbe.com.eventmanagement.entity.Users;
+import jbe.com.eventmanagement.exceptions.DuplicateUserException;
+import jbe.com.eventmanagement.exceptions.InvalidCredentialsException;
 import jbe.com.eventmanagement.repository.UserRepository;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -29,7 +31,7 @@ public class UserService {
         List<Users> existing = userRepository.findByEmailEqualsOrPhoneEqualsAllIgnoreCase
                 (requestDTO.getEmail(), requestDTO.getPhone());
         if (!existing.isEmpty()) {
-            throw new RuntimeException("This email or phone number is already in use.");
+            throw new DuplicateUserException("This email or phone number is already in use.");
         }
         Users user = model.map(requestDTO, Users.class);
         user.setPassword(passwordEncoder.encode(requestDTO.getPassword()));
@@ -47,7 +49,7 @@ public class UserService {
         }
         Users user = users.get();
         if (!passwordEncoder.matches(requestDTO.getPassword(), user.getPassword())) {
-            throw new RuntimeException("Username or password is incorrect.");
+            throw new InvalidCredentialsException("Username or password is incorrect.");
         }
         UserResponseDTO response = model.map(user, UserResponseDTO.class);
         session.setAttribute("user", response);
