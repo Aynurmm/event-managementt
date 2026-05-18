@@ -90,6 +90,10 @@ public class EventService {
         return changeStatus(id, EventStatus.ARCHIVED, session);
     }
 
+    public EventResponseDto publish(Long id, HttpSession session) {
+        return changeStatus(id, EventStatus.PUBLISHED, session);
+    }
+
     public Page<EventResponseDto> search(String keyword, int page, int size) {
         Pageable pageable = PageRequest.of(page, size);
         return repository
