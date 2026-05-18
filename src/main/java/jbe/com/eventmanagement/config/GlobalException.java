@@ -1,8 +1,8 @@
 package jbe.com.eventmanagement.config;
 
 import jakarta.validation.ConstraintViolationException;
-import jbe.com.eventmanagement.exceptions.DuplicateUserException;
-import jbe.com.eventmanagement.exceptions.InvalidCredentialsException;
+import jbe.com.eventmanagement.exceptions.*;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -32,5 +32,22 @@ public class GlobalException {
     @ExceptionHandler(DuplicateUserException.class)
     public ResponseEntity<Map<String,Object>> handleDuplicateUser(DuplicateUserException ex) {
         return ResponseEntity.badRequest().body(Map.of("success", false, "message", ex.getMessage()));
+    }
+
+    @ExceptionHandler(EventNotFoundException.class)
+    public ResponseEntity<Map<String, Object>> handleEventNotFound(EventNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(Map.of("success", false, "message", ex.getMessage()));
+    }
+
+    @ExceptionHandler(UnauthorizedException.class)
+    public ResponseEntity<Map<String, Object>> handleUnauthorized(UnauthorizedException ex) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(Map.of("success", false, "message", ex.getMessage()));
+    }
+    @ExceptionHandler(UserNotFoundException.class)
+    public ResponseEntity<Map<String, Object>> handleUserNotFound(UserNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(Map.of("success", false, "message", ex.getMessage()));
     }
 }

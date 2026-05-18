@@ -12,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequiredArgsConstructor
@@ -46,11 +47,10 @@ public class EventController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id, HttpSession session) {
+    public ResponseEntity<Map<String, Object>> delete(@PathVariable Long id, HttpSession session) {
         eventService.delete(id, session);
-        return ResponseEntity.noContent().build();
+        return ResponseEntity.ok(Map.of("success", true, "message", "Event deleted successfully."));
     }
-
     @PatchMapping("/{id}/publish")
     public ResponseEntity<EventResponseDto> publish(@PathVariable Long id, HttpSession session) {
         return ResponseEntity.ok(eventService.publish(id, session));

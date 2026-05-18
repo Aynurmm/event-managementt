@@ -7,6 +7,9 @@ import jbe.com.eventmanagement.dto.response.UserResponseDTO;
 import jbe.com.eventmanagement.entity.Events;
 import jbe.com.eventmanagement.entity.Users;
 import jbe.com.eventmanagement.enums.EventStatus;
+import jbe.com.eventmanagement.exceptions.EventNotFoundException;
+import jbe.com.eventmanagement.exceptions.UnauthorizedException;
+import jbe.com.eventmanagement.exceptions.UserNotFoundException;
 import jbe.com.eventmanagement.repository.EventRepository;
 import jbe.com.eventmanagement.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -30,7 +33,7 @@ public class EventService {
     public EventResponseDto create(EventRequestDto requestDto, HttpSession session){
         UserResponseDTO sessionUser= (UserResponseDTO) session.getAttribute("user");
         Users owner=userRepository.findById(sessionUser.getId())
-                .orElseThrow(()->new RuntimeException("user not found"));
+                .orElseThrow(()-> new UserNotFoundException("User not found"));
         Events events=model.map(requestDto,Events.class);
         events.setOwner(owner);
         events.setEventStatus(EventStatus.PUBLISHED);
@@ -46,22 +49,22 @@ public class EventService {
 
     public EventResponseDto getById(Long id){
         Events event = repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Event not found"));
+                .orElseThrow(() ->new EventNotFoundException("Event not found"));
         return toResponseDto(event);
     }
 
     public EventResponseDto update(Long id, EventRequestDto requestDto, HttpSession session) {
         UserResponseDTO sessionUser = (UserResponseDTO) session.getAttribute("user");
         Events event = repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Event not found"));
+                .orElseThrow(() ->new EventNotFoundException("Event not found"));
 
         if (!event.getOwner().getId().equals(sessionUser.getId())) {
-            throw new RuntimeException("You are not authorized to update this event");
+            throw new UnauthorizedException("You are not authorized");
         }
 
         event.setTitle(requestDto.getTitle());
-        event.setDate(requestDto.getEventDate());
-        event.setTime(requestDto.getEventTime());
+        event.setEventDate(requestDto.getEventDate());
+        event.setEventTime(requestDto.getEventTime());
         event.setLocation(requestDto.getLocation());
         event.setDescription(requestDto.getDescription());
         event.setEventCategory(requestDto.getEventCategory());
@@ -73,13 +76,14 @@ public class EventService {
     public void delete(Long id, HttpSession session) {
         UserResponseDTO sessionUser = (UserResponseDTO) session.getAttribute("user");
         Events event = repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Event not found"));
+                .orElseThrow(() ->new EventNotFoundException("Event not found"));
 
         if (!event.getOwner().getId().equals(sessionUser.getId())) {
-            throw new RuntimeException("You are not authorized to delete this event");
+            throw new UnauthorizedException("You are not authorized");
         }
 
-        repository.delete(event);
+        event.setEventStatus(EventStatus.DELETED);
+        repository.save(event);
     }
 
     public EventResponseDto pause(Long id, HttpSession session) {
@@ -105,7 +109,7 @@ public class EventService {
     public List<EventResponseDto> getMyEvents(HttpSession session) {
         UserResponseDTO sessionUser = (UserResponseDTO) session.getAttribute("user");
         Users owner = userRepository.findById(sessionUser.getId())
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() ->  new UserNotFoundException("User not found"));
         return repository.findEventsByOwner(owner)
                 .stream().map(this::toResponseDto).toList();
     }
@@ -113,10 +117,10 @@ public class EventService {
     private EventResponseDto changeStatus(Long id, EventStatus status, HttpSession session) {
         UserResponseDTO sessionUser = (UserResponseDTO) session.getAttribute("user");
         Events event = repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Event not found"));
+                .orElseThrow(() ->  new EventNotFoundException("Event not found"));
 
         if (!event.getOwner().getId().equals(sessionUser.getId())) {
-            throw new RuntimeException("You are not authorized");
+            throw new UnauthorizedException("You are not authorized");
         }
 
         event.setEventStatus(status);

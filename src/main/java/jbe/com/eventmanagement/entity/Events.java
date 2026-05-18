@@ -20,8 +20,8 @@ public class Events {
     private Long id;
     @NotBlank(message = "Title is required")
     private String title;
-    private LocalDate date;
-    private LocalTime time;
+    private LocalDate eventDate;
+    private LocalTime eventTime;
     @NotBlank(message = "Description is required")
     private String description;
     private String location;
