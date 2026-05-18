@@ -26,11 +26,11 @@ public class SessionFilter implements Filter {
 
 
         String urlPath = req.getRequestURI();
-        String[] freeUrls = {"/login", "/register"};
+        String[] freeUrls = {"/api/auth/login", "/api/auth/register"};
 
         boolean isAuth = true;
         for (String freeUrl : freeUrls) {
-            if (freeUrl.startsWith(urlPath)) {
+            if (urlPath.startsWith(freeUrl)) {
                 isAuth = false;
                 break;
             }
@@ -45,7 +45,7 @@ public class SessionFilter implements Filter {
         String time = LocalDateTime.now()
                 .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
 
-        HttpSession session=(req.getSession());
+        HttpSession session=(req.getSession(false));
         Object user=(session!=null)?session.getAttribute("user"): null;
 
 
@@ -91,8 +91,9 @@ public class SessionFilter implements Filter {
                 res.getWriter().write(jsonResponse);
                 return;
             }
-            filterChain.doFilter(request, response);
+
         }
+        filterChain.doFilter(request, response);
     }
 
 
