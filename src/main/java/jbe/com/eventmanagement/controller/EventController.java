@@ -46,6 +46,22 @@ public class EventController {
         return ResponseEntity.ok(eventService.update(id, requestDto, session));
     }
 
+    @GetMapping("/joined-events")
+    public ResponseEntity<Page<EventResponseDto>> getJoinedEvents(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            HttpSession session) {
+        return ResponseEntity.ok(eventService.getJoinedEvents(page, size, session));
+    }
+
+
+    @GetMapping("/archived-events")
+    public ResponseEntity<Page<EventResponseDto>> getArchivedEvents(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            HttpSession session) {
+        return ResponseEntity.ok(eventService.getArchivedEvents(page, size, session));
+    }
     @DeleteMapping("/{id}")
     public ResponseEntity<Map<String, Object>> delete(@PathVariable Long id, HttpSession session) {
         eventService.delete(id, session);
@@ -78,7 +94,10 @@ public class EventController {
 
 
     @GetMapping("/my-events")
-    public ResponseEntity<List<EventResponseDto>> getMyEvents(HttpSession session) {
-        return ResponseEntity.ok(eventService.getMyEvents(session));
+    public ResponseEntity<Page<EventResponseDto>> getMyEvents(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            HttpSession session) {
+        return ResponseEntity.ok(eventService.getMyEvents(page, size, session));
     }
 }

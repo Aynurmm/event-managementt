@@ -86,12 +86,32 @@ public class EventService {
         repository.save(event);
     }
 
+    public Page<EventResponseDto> getJoinedEvents(int page, int size, HttpSession session) {
+        UserResponseDTO sessionUser = (UserResponseDTO) session.getAttribute("user");
+        Users user = userRepository.findById(sessionUser.getId())
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
+
+        Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
+        return repository.findByParticipantsContaining(user, pageable)
+                .map(this::toResponseDto);
+    }
+
     public EventResponseDto pause(Long id, HttpSession session) {
         return changeStatus(id, EventStatus.PAUSED, session);
     }
 
     public EventResponseDto archive(Long id, HttpSession session) {
         return changeStatus(id, EventStatus.ARCHIVED, session);
+    }
+
+    public Page<EventResponseDto> getArchivedEvents(int page, int size, HttpSession session) {
+        UserResponseDTO sessionUser = (UserResponseDTO) session.getAttribute("user");
+        Users owner = userRepository.findById(sessionUser.getId())
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
+
+        Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
+        return repository.findEventsByOwnerAndEventStatus(owner, EventStatus.ARCHIVED, pageable)
+                .map(this::toResponseDto);
     }
 
     public EventResponseDto publish(Long id, HttpSession session) {
@@ -106,12 +126,15 @@ public class EventService {
                 .map(this::toResponseDto);
     }
 
-    public List<EventResponseDto> getMyEvents(HttpSession session) {
+
+    public Page<EventResponseDto> getMyEvents(int page, int size, HttpSession session) {
         UserResponseDTO sessionUser = (UserResponseDTO) session.getAttribute("user");
         Users owner = userRepository.findById(sessionUser.getId())
-                .orElseThrow(() ->  new UserNotFoundException("User not found"));
-        return repository.findEventsByOwner(owner)
-                .stream().map(this::toResponseDto).toList();
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
+
+        Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
+        return repository.findEventsByOwner(owner, pageable)
+                .map(this::toResponseDto);
     }
 
     private EventResponseDto changeStatus(Long id, EventStatus status, HttpSession session) {
