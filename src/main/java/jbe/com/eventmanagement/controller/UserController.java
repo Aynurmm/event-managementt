@@ -36,4 +36,8 @@ public class UserController {
     public ResponseEntity<Map<String, Object>> logout(HttpSession session) {
         return ResponseEntity.ok(userService.logout(session));
     }
+
+    @GetMapping("control")
+    public void control(){}
+
 }
