@@ -56,9 +56,17 @@ public class GlobalException {
         return ResponseEntity.badRequest()
                 .body(Map.of("success", false, "message", "Invalid value. Check enum fields. (eventCategory, eventStatus)"));
     }
-    @ExceptionHandler(Exception.class)
-    public ResponseEntity<Map<String, Object>> handleGeneral(Exception ex) {
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(Map.of("success", false, "message", "Unexpected error occurred"));
+
+    @ExceptionHandler(EventNotAvailableException.class)
+    public ResponseEntity<Map<String, Object>> handleEventNotAvailable(EventNotAvailableException ex) {
+        return ResponseEntity.badRequest()
+                .body(Map.of("success", false, "message", ex.getMessage()));
     }
+
+    @ExceptionHandler(AlreadyJoinedException.class)
+    public ResponseEntity<Map<String, Object>> handleAlreadyJoined(AlreadyJoinedException ex) {
+        return ResponseEntity.badRequest()
+                .body(Map.of("success", false, "message", ex.getMessage()));
+    }
+
 }

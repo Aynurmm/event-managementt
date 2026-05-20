@@ -6,9 +6,7 @@ import jbe.com.eventmanagement.dto.response.UserResponseDTO;
 import jbe.com.eventmanagement.entity.Events;
 import jbe.com.eventmanagement.entity.Users;
 import jbe.com.eventmanagement.enums.EventStatus;
-import jbe.com.eventmanagement.exceptions.EventNotFoundException;
-import jbe.com.eventmanagement.exceptions.UnauthorizedException;
-import jbe.com.eventmanagement.exceptions.UserNotFoundException;
+import jbe.com.eventmanagement.exceptions.*;
 import jbe.com.eventmanagement.repository.EventRepository;
 import jbe.com.eventmanagement.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -37,15 +35,15 @@ public class ParticipationService {
                 .orElseThrow(() -> new EventNotFoundException("Event not found"));
 
         if (event.getEventStatus() != EventStatus.PUBLISHED) {
-            throw new RuntimeException("Event is not available.");
+            throw new EventNotAvailableException("Event is not available.");
         }
 
         if (event.getOwner().getId().equals(user.getId())) {
-            throw new RuntimeException("You cannot join your own event.");
+            throw new UnauthorizedException("You cannot join your own event.");
         }
 
         if (event.getParticipants().contains(user)) {
-            throw new RuntimeException("You have already joined this event.");
+            throw new AlreadyJoinedException("You have already joined this event.");
         }
 
         event.getParticipants().add(user);

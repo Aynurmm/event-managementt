@@ -28,11 +28,16 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
 
     public UserResponseDTO register(RegisterRequestDTO requestDTO) {
-        List<Users> existing = userRepository.findByEmailEqualsOrPhoneEqualsAllIgnoreCase
-                (requestDTO.getEmail(), requestDTO.getPhone());
-        if (!existing.isEmpty()) {
-            throw new DuplicateUserException("This email or phone number is already in use.");
+        if (userRepository.existsByEmailIgnoreCase(requestDTO.getEmail())) {
+            throw new DuplicateUserException("This email is already in use.");
         }
+
+        if (requestDTO.getPhone()!=null&& !requestDTO.getPhone().isEmpty()){
+            if (userRepository.existsByPhone(requestDTO.getPhone())){
+                throw new DuplicateUserException("This phone number is already in use.");
+            }
+        }
+
         Users user = model.map(requestDTO, Users.class);
         user.setPassword(passwordEncoder.encode(requestDTO.getPassword()));
         user.setEnabled(true);
@@ -42,8 +47,8 @@ public class UserService {
     }
 
     public UserResponseDTO login(LoginRequestDTO requestDTO, HttpSession session) {
-        Optional<Users> users =userRepository.findByEnabledTrueAndEmailIgnoreCaseOrEnabledTrueAndPhoneIgnoreCase
-                (requestDTO.getEmail(),requestDTO.getPhone());
+        Optional<Users> users =userRepository.findByEnabledTrueAndEmailIgnoreCase
+                (requestDTO.getEmail());
         if (users.isEmpty()) {
             throw new RuntimeException("Username or password is incorrect.");
         }

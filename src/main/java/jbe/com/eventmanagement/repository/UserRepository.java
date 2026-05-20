@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Optional;
 
 public interface UserRepository extends JpaRepository<Users, Long> {
-    List<Users> findByEmailEqualsOrPhoneEqualsAllIgnoreCase(String email, String phone);
-    Optional<Users> findByEnabledTrueAndEmailIgnoreCaseOrEnabledTrueAndPhoneIgnoreCase(String email, String phone);
+    boolean existsByEmailIgnoreCase(String email);
+    Optional<Users> findByEnabledTrueAndEmailIgnoreCase(String email);
+    boolean existsByPhone(String phone);
 }

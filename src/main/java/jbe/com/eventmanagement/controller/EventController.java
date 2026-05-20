@@ -46,13 +46,6 @@ public class EventController {
         return ResponseEntity.ok(eventService.update(id, requestDto, session));
     }
 
-    @GetMapping("/joined-events")
-    public ResponseEntity<Page<EventResponseDto>> getJoinedEvents(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size,
-            HttpSession session) {
-        return ResponseEntity.ok(eventService.getJoinedEvents(page, size, session));
-    }
 
 
     @GetMapping("/archived-events")
