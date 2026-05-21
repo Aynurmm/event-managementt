@@ -1,0 +1,25 @@
+<h2>Arama ({{ totalElements() }}): {{ searchQuery() }}</h2>
+
+@if (loading()) {
+  <div class="loading">Yükleniyor...</div>
+}
+
+<div class="pagination">
+  @for (page of pages(); track page) {
+    <button [class.active]="page === activePage()" (click)="search(page)">
+      {{ page + 1 }}
+    </button>
+  }
+</div>
+
+<div class="events-grid">
+  @for (event of events(); track event.id) {
+    <div class="event-card">
+      <h3>{{ event.title }}</h3>
+      <p>{{ event.location }}</p>
+      <p>{{ event.date | date:'dd MMM yyyy' }}</p>
+      <p>{{ event.capacity }} kişi</p>
+      <a [routerLink]="['/events', event.id]">Detay</a>
+    </div>
+  }
+</div>

@@ -1,0 +1,98 @@
+@if (upcomingEvents().length > 0) {
+  <div class="slider-section">
+    <h2 class="slider-title">Yaklaşan Etkinlikler</h2>
+    <swiper-container
+      slides-per-view="2"
+      space-between="16"
+      navigation="true"
+      loop="true"
+      autoplay="true"
+      speed="600">
+      @for (event of upcomingEvents(); track event.id) {
+        <swiper-slide>
+          <div class="slide-card" [routerLink]="['/events', event.id]">
+            <span class="slide-badge" [ngClass]="getBadgeClass(event.eventCategory)">
+              {{ getCategoryLabel(event.eventCategory) }}
+            </span>
+
+            <h3>{{ event.title }}</h3>
+
+            <div class="card-meta">
+              <div class="meta-item">
+                <i class="fa-regular fa-calendar"></i>
+                <span>{{ event.eventDate | date:'dd MMM yyyy' }}</span>
+              </div>
+              <div class="meta-item">
+                <i class="fa-regular fa-clock"></i>
+                <span>{{ event.eventTime }}</span>
+              </div>
+              <div class="meta-item">
+                <i class="fa-solid fa-location-dot"></i>
+                <span>{{ event.location }}</span>
+              </div>
+            </div>
+          </div>
+        </swiper-slide>
+      }
+    </swiper-container>
+  </div>
+}
+
+<div class="list-header">
+  <div>
+    <h2>Etkinlikler</h2>
+    <p class="subtitle">{{ events().length }} etkinlik bulundu</p>
+  </div>
+  <a routerLink="/events/create" class="btn-create">+ Yeni Etkinlik</a>
+</div>
+
+@if (loading()) {
+  <p class="loading">Yükleniyor...</p>
+}
+
+<div class="events-grid">
+  @for (event of events(); track event.id) {
+    <div class="event-card">
+      <div class="card-header">
+        <h3>{{ event.title }}</h3>
+        <span class="event-badge" [ngClass]="getBadgeClass(event.eventCategory)">
+          {{ getCategoryLabel(event.eventCategory) }}
+        </span>
+      </div>
+
+      <div class="card-meta">
+        <div class="meta-item">
+          <i class="fa-regular fa-calendar"></i>
+          <span>{{ event.eventDate | date:'dd MMMM yyyy' }}</span>
+        </div>
+        <div class="meta-item">
+          <i class="fa-regular fa-clock"></i>
+          <span>{{ event.eventTime }}</span>
+        </div>
+        <div class="meta-item">
+          <i class="fa-solid fa-location-dot"></i>
+          <span>{{ event.location }}</span>
+        </div>
+      </div>
+
+      <hr />
+
+      <div class="card-footer">
+        <div class="footer-right">
+          <a [routerLink]="['/events', event.id]" class="btn-detail">Detay</a>
+          <button class="btn-join">Katıl</button>
+        </div>
+      </div>
+    </div>
+  }
+</div>
+
+
+
+<div class="pagination">
+  @for (page of pages(); track page) {
+    <button [class.active]="page === activePage()" (click)="getAllPublished(page)">
+      {{ page + 1 }}
+    </button>
+  }
+</div>

@@ -1,0 +1,70 @@
+<div class="profile-page">
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="user-info">
+      <div class="avatar">{{ getUserInitials() }}</div>
+      <h3>{{ userName() }}</h3>
+    </div>
+
+    <nav class="sidebar-menu">
+      <button [class.active]="activeTab() === 'archived'" (click)="switchTab('archived')">
+        🗄️ Arşivlenen
+      </button>
+      <button [class.active]="activeTab() === 'paused'" (click)="switchTab('paused')">
+        ⏸️ Duraklatılan
+      </button>
+    </nav>
+  </div>
+
+  <!-- Content -->
+  <div class="content">
+    <h2>{{ activeTab() === 'archived' ? 'Arşivlenen Etkinlikler' : 'Duraklatılan Etkinlikler' }}</h2>
+    <p class="subtitle">{{ events().length }} etkinlik</p>
+
+    @if (loading()) {
+      <p class="loading">Yükleniyor...</p>
+    }
+
+    @if (!loading() && events().length === 0) {
+      <p class="empty">{{ activeTab() === 'archived' ? 'Arşivlenmiş etkinlik yok.' : 'Duraklatılmış etkinlik yok.' }}</p>
+    }
+
+    <div class="events-grid">
+      @for (event of events(); track event.id) {
+        <div class="event-card">
+          <div class="card-img">{{ getCategoryEmoji(event.eventCategory) }}</div>
+          <div class="card-body">
+            <h3>{{ event.title }}</h3>
+            <div class="card-meta">
+              <span>📍 {{ event.location }}</span>
+              <span>📅 {{ event.eventDate | date:'dd MMM yyyy' }}</span>
+              <span>👥 {{ event.participantCount }} katılımcı</span>
+            </div>
+            <p class="card-desc">{{ event.description | slice:0:80 }}...</p>
+           <div class="card-footer">
+  <span class="badge">{{ event.eventCategory }}</span>
+  <span class="status {{ event.eventStatus.toLowerCase() }}">{{ event.eventStatus }}</span>
+
+  @if (activeTab() === 'archived') {
+    <button class="btn-action" (click)="unarchive(event.id)">Arşivden Çıkar</button>
+  }
+  @if (activeTab() === 'paused') {
+    <button class="btn-action" (click)="publish(event.id)">Yeniden Yayımla</button>
+  }
+</div>
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="pagination">
+      @for (page of pages(); track page) {
+        <button [class.active]="page === activePage()" (click)="loadEvents(page)">
+          {{ page + 1 }}
+        </button>
+      }
+    </div>
+  </div>
+
+</div>

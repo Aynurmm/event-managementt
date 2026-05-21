@@ -1,0 +1,46 @@
+<div class="container d-flex justify-content-center align-items-center vh-100">
+  <div class="card p-4 shadow" style="width: 400px">
+    <h3 class="text-center mb-4">Kayıt Ol</h3>
+
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+
+      <div class="mb-3">
+        <label class="form-label">Ad Soyad</label>
+        <input type="text" class="form-control" formControlName="fullName" placeholder="Ad Soyad giriniz">
+        <div *ngIf="registerForm.get('fullName')?.touched && registerForm.get('fullName')?.invalid" class="text-danger mt-1">
+          Ad Soyad zorunludur.
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Email</label>
+        <input type="email" class="form-control" formControlName="email" placeholder="Email giriniz">
+        <div *ngIf="registerForm.get('email')?.touched && registerForm.get('email')?.invalid" class="text-danger mt-1">
+          Geçerli bir email giriniz.
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Telefon</label>
+        <input type="text" class="form-control" formControlName="phone" placeholder="Telefon giriniz">
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Şifre</label>
+        <input type="password" class="form-control" formControlName="password" placeholder="Şifre giriniz">
+        <div *ngIf="registerForm.get('password')?.touched && registerForm.get('password')?.invalid" class="text-danger mt-1">
+          Şifre en az 6 karakter olmalıdır.
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-success w-100" [disabled]="registerForm.invalid">
+        Kayıt Ol
+      </button>
+
+      <p class="text-center mt-3">
+        Hesabınız var mı? <a routerLink="/">Giriş Yap</a>
+      </p>
+
+    </form>
+  </div>
+</div>

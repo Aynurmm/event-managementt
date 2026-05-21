@@ -1,0 +1,43 @@
+<mat-toolbar color="primary" class="navbar">
+  <span class="app-logo" routerLink="/">EventApp</span>
+
+  <!-- Search solda logo yanında -->
+  <div class="search-bar">
+   
+    <input
+      type="text"
+      placeholder="Etkinlik ara..."
+      class="search-input"
+      [(ngModel)]="searchQuery"
+      (keyup.enter)="onSearch()" />
+  </div>
+
+  <span class="spacer"></span>
+
+  <!-- Nav ortada -->
+  <nav class="nav-links">
+   
+    <button mat-button routerLink="/events">Events</button>
+    <button mat-button routerLink="/my-events">My Events</button>
+    <button mat-button routerLink="/joined-events">Joined</button>
+    <button mat-button routerLink="/joined-events">my Joined events</button>
+
+  </nav>
+
+  <span class="spacer"></span>
+
+  <!-- Profile sağda -->
+  <button mat-button [matMenuTriggerFor]="profileMenu" class="profile-btn">
+    <mat-icon>account_circle</mat-icon>
+    <span class="profile-label">Hesabım</span>
+  </button>
+
+  <mat-menu #profileMenu="matMenu">
+    <button mat-menu-item routerLink="/profile">
+      <mat-icon>person</mat-icon> Profile
+    </button>
+    <button mat-menu-item (click)="logout()">
+      <mat-icon>logout</mat-icon> Logout
+    </button>
+  </mat-menu>
+</mat-toolbar>

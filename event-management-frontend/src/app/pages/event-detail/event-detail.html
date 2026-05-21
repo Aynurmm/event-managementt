@@ -1,0 +1,58 @@
+@if (loading()) {
+  <p class="loading">Yükleniyor...</p>
+}
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+@if (event(); as e) {
+  <div class="detail-page">
+    <a routerLink="/events" class="back-btn">← Etkinliklere dön</a>
+
+    <div class="detail-card">
+      <div class="card-hero">
+        <span class="hero-emoji">{{ getEmoji(e.eventCategory) }}</span>
+      </div>
+
+      <div class="card-content">
+        <div class="title-row">
+          <h1>{{ e.title }}</h1>
+          <span class="status {{ e.eventStatus.toLowerCase() }}">{{ e.eventStatus }}</span>
+        </div>
+
+        <div class="info-grid">
+          <div class="info-item">
+            <span class="info-label">📍 Konum</span>
+            <span class="info-value">{{ e.location }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">📅 Tarih</span>
+            <span class="info-value">{{ e.eventDate | date:'dd MMM yyyy' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">🕐 Saat</span>
+            <span class="info-value">{{ e.eventTime }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">👥 Katılımcı</span>
+            <span class="info-value">{{ e.participantCount }} kişi</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">📂 Kategori</span>
+            <span class="info-value">{{ e.eventCategory }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">👤 Düzenleyen</span>
+            <span class="info-value">{{ e.ownerFullName }}</span>
+          </div>
+        </div>
+
+        <div class="description-section">
+          <h3>Açıklama</h3>
+          <p>{{ e.description }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+}

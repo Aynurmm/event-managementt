@@ -1,0 +1,92 @@
+<div class="list-header">
+  <div>
+    <h2>Etkinliklerim</h2>
+    <p class="subtitle">{{ events().length }} etkinlik</p>
+  </div>
+  <a routerLink="/events/create" class="btn-create">+ Yeni Etkinlik</a>
+</div>
+
+@if (loading()) {
+  <p class="loading">Yükleniyor...</p>
+}
+
+@if (!loading() && events().length === 0) {
+  <p class="empty">Henüz etkinlik oluşturmadınız.</p>
+}
+
+<div class="events-grid">
+  @for (event of events(); track event.id) {
+    <div class="event-card">
+      <div class="card-header">
+        <h3>{{ event.title }}</h3>
+        <span class="event-badge" [ngClass]="getBadgeClass(event.eventCategory)">
+          {{ getCategoryLabel(event.eventCategory) }}
+        </span>
+      </div>
+
+      <div class="card-meta">
+        <div class="meta-item">
+          <i class="fa-regular fa-calendar"></i>
+          <span>{{ event.eventDate | date:'dd MMM yyyy' }}</span>
+        </div>
+        <div class="meta-item">
+          <i class="fa-regular fa-clock"></i>
+          <span>{{ event.eventTime }}</span>
+        </div>
+        <div class="meta-item">
+          <i class="fa-solid fa-location-dot"></i>
+          <span>{{ event.location }}</span>
+        </div>
+        <div class="meta-item">
+          <i class="fa-solid fa-users"></i>
+          <span>{{ event.participantCount }} katılımcı</span>
+        </div>
+      </div>
+
+      <hr />
+
+      <div class="card-footer">
+        <span class="status" [class]="event.eventStatus.toLowerCase()">
+          {{ event.eventStatus }}
+        </span>
+        <div class="footer-right">
+          @if (event.eventStatus !== 'ARCHIVED') {
+            <a [routerLink]="['/events/edit', event.id]" class="btn-detail">Düzenle</a>
+          }
+          <button mat-icon-button [matMenuTriggerFor]="actionMenu" class="btn-more">
+            <mat-icon>more_vert</mat-icon>
+          </button>
+          <mat-menu #actionMenu="matMenu">
+            @if (event.eventStatus !== 'PUBLISHED') {
+              <button mat-menu-item (click)="publish(event.id)">
+                <mat-icon>publish</mat-icon> Yayımla
+              </button>
+            }
+            @if (event.eventStatus === 'PUBLISHED') {
+              <button mat-menu-item (click)="pause(event.id)">
+                <mat-icon>pause</mat-icon> Duraklat
+              </button>
+            }
+            @if (event.eventStatus !== 'ARCHIVED') {
+              <button mat-menu-item (click)="archive(event.id)">
+                <mat-icon>archive</mat-icon> Arşivle
+              </button>
+            }
+            <button mat-menu-item (click)="deleteEvent(event.id)">
+              <mat-icon>delete</mat-icon> Sil
+            </button>
+          </mat-menu>
+        </div>
+      </div>
+    </div>
+  }
+</div>
+
+
+<div class="pagination">
+  @for (page of pages(); track page) {
+    <button [class.active]="page === activePage()" (click)="getMyEvents(page)">
+      {{ page + 1 }}
+    </button>
+  }
+</div>

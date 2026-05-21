@@ -1,0 +1,62 @@
+<div class="page">
+  <div class="page-header">
+    <button class="back-btn" routerLink="/events">← Geri</button>
+    <h1>Etkinlik oluştur</h1>
+  </div>
+
+  <div class="card">
+    <p class="section-label">Temel bilgiler</p>
+
+    <div class="field">
+      <label>Başlık *</label>
+      <input type="text" [(ngModel)]="form.title" placeholder="Etkinlik adını girin" />
+    </div>
+
+    <div class="field">
+      <label>Açıklama</label>
+      <textarea [(ngModel)]="form.description" placeholder="Etkinlik hakkında bilgi verin..."></textarea>
+    </div>
+
+    <div class="field">
+      <label>Konum *</label>
+      <input type="text" [(ngModel)]="form.location" placeholder="Şehir veya adres" />
+    </div>
+
+    <hr class="divider" />
+    <p class="section-label">Tarih ve saat</p>
+
+    <div class="row">
+      <div class="field">
+        <label>Tarih *</label>
+        <input type="date" [(ngModel)]="form.eventDate" />
+      </div>
+      <div class="field">
+        <label>Saat *</label>
+        <input type="time" [(ngModel)]="form.eventTime" />
+      </div>
+    </div>
+
+    <hr class="divider" />
+    <p class="section-label">Kategori *</p>
+
+    <div class="category-grid">
+      @for (cat of categories; track cat.value) {
+        <div class="cat-item" [class.selected]="form.eventCategory === cat.value" (click)="selectCategory(cat.value)">
+          <span class="cat-icon">{{ cat.emoji }}</span>
+          <span>{{ cat.label }}</span>
+        </div>
+      }
+    </div>
+
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+
+    <div class="actions">
+      <button class="btn-cancel" routerLink="/events">İptal</button>
+      <button class="btn-submit" (click)="submit()" [disabled]="loading()">
+        {{ loading() ? 'Oluşturuluyor...' : 'Oluştur' }}
+      </button>
+    </div>
+  </div>
+</div>
