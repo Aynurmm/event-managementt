@@ -23,7 +23,10 @@ public class SessionFilter implements Filter {
 
         HttpServletRequest req = (HttpServletRequest) request;
         HttpServletResponse res = (HttpServletResponse) response;
-
+        if ("OPTIONS".equalsIgnoreCase(req.getMethod())) {
+            filterChain.doFilter(request, response);
+            return;
+        }
 
         String urlPath = req.getRequestURI();
         String[] freeUrls = {"/users/login", "/users/register","/swagger-ui",

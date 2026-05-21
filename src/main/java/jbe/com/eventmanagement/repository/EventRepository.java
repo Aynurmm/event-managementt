@@ -25,7 +25,10 @@ public interface EventRepository extends JpaRepository<Events, Long> {
 
     Page<Events> findEventsByOwnerAndEventStatus(Users owner, EventStatus status, Pageable pageable);
     List<Events> findByEventStatusAndEventDateBefore(EventStatus status, LocalDate date);
-
+    Page<Events> findEventsByOwnerAndEventStatusNot(Users owner, EventStatus status, Pageable pageable);
     @Query("SELECT u FROM Events e JOIN e.participants u WHERE e.id = :eventId")
     Page<Users> findParticipantsByEventId(@Param("eventId") Long eventId, Pageable pageable);
+
+    List<Events> findByEventStatusAndEventDateBetween(
+            EventStatus status, LocalDate start, LocalDate end);
 }

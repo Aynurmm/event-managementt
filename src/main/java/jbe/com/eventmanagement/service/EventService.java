@@ -21,6 +21,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.PostMapping;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RequiredArgsConstructor
@@ -30,14 +31,14 @@ public class EventService {
     private final UserRepository userRepository;
     private final ModelMapper model;
 
-    public EventResponseDto create(EventRequestDto requestDto, HttpSession session){
-        UserResponseDTO sessionUser= (UserResponseDTO) session.getAttribute("user");
-        Users owner=userRepository.findById(sessionUser.getId())
-                .orElseThrow(()-> new UserNotFoundException("User not found"));
-        Events events=model.map(requestDto,Events.class);
+    public EventResponseDto create(EventRequestDto requestDto, HttpSession session) {
+        UserResponseDTO sessionUser = (UserResponseDTO) session.getAttribute("user");
+        Users owner = userRepository.findById(sessionUser.getId())
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
+        Events events = model.map(requestDto, Events.class);
         events.setOwner(owner);
         events.setEventStatus(EventStatus.PUBLISHED);
-        Events saved=repository.save(events);
+        Events saved = repository.save(events);
         return toResponseDto(saved);
     }
 
@@ -47,16 +48,16 @@ public class EventService {
                 .map(this::toResponseDto);
     }
 
-    public EventResponseDto getById(Long id){
+    public EventResponseDto getById(Long id) {
         Events event = repository.findById(id)
-                .orElseThrow(() ->new EventNotFoundException("Event not found"));
+                .orElseThrow(() -> new EventNotFoundException("Event not found"));
         return toResponseDto(event);
     }
 
     public EventResponseDto update(Long id, EventRequestDto requestDto, HttpSession session) {
         UserResponseDTO sessionUser = (UserResponseDTO) session.getAttribute("user");
         Events event = repository.findById(id)
-                .orElseThrow(() ->new EventNotFoundException("Event not found"));
+                .orElseThrow(() -> new EventNotFoundException("Event not found"));
 
         if (!event.getOwner().getId().equals(sessionUser.getId())) {
             throw new UnauthorizedException("You are not authorized");
@@ -76,7 +77,7 @@ public class EventService {
     public void delete(Long id, HttpSession session) {
         UserResponseDTO sessionUser = (UserResponseDTO) session.getAttribute("user");
         Events event = repository.findById(id)
-                .orElseThrow(() ->new EventNotFoundException("Event not found"));
+                .orElseThrow(() -> new EventNotFoundException("Event not found"));
 
         if (!event.getOwner().getId().equals(sessionUser.getId())) {
             throw new UnauthorizedException("You are not authorized");
@@ -114,6 +115,16 @@ public class EventService {
                 .map(this::toResponseDto);
     }
 
+    public Page<EventResponseDto> getPausedEvents(int page, int size, HttpSession session) {
+        UserResponseDTO sessionUser = (UserResponseDTO) session.getAttribute("user");
+        Users owner = userRepository.findById(sessionUser.getId())
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
+
+        Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
+        return repository.findEventsByOwnerAndEventStatus(owner, EventStatus.PAUSED, pageable)
+                .map(this::toResponseDto);
+    }
+
     public EventResponseDto publish(Long id, HttpSession session) {
         return changeStatus(id, EventStatus.PUBLISHED, session);
     }
@@ -133,26 +144,43 @@ public class EventService {
                 .orElseThrow(() -> new UserNotFoundException("User not found"));
 
         Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
-        return repository.findEventsByOwner(owner, pageable)
+        return repository.findEventsByOwnerAndEventStatusNot(owner, EventStatus.DELETED, pageable)
                 .map(this::toResponseDto);
     }
 
     private EventResponseDto changeStatus(Long id, EventStatus status, HttpSession session) {
         UserResponseDTO sessionUser = (UserResponseDTO) session.getAttribute("user");
         Events event = repository.findById(id)
-                .orElseThrow(() ->  new EventNotFoundException("Event not found"));
+                .orElseThrow(() -> new EventNotFoundException("Event not found"));
 
         if (!event.getOwner().getId().equals(sessionUser.getId())) {
             throw new UnauthorizedException("You are not authorized");
         }
 
+        if (status == EventStatus.PUBLISHED && event.getEventDate().isBefore(LocalDate.now())) {
+            throw new RuntimeException("Tarihi geçmiş etkinlik yayımlanamaz.");
+        }
+
         event.setEventStatus(status);
         return toResponseDto(repository.save(event));
     }
+
     private EventResponseDto toResponseDto(Events event) {
         EventResponseDto dto = model.map(event, EventResponseDto.class);
         dto.setOwnerFullName(event.getOwner().getFullName());
         dto.setParticipantCount(event.getParticipants().size());
         return dto;
+    }
+
+    public List<EventResponseDto> getUpcomingEvents(int days) {
+        LocalDate now = LocalDate.now();
+        LocalDate until = now.plusDays(days);
+
+        List<Events> events = repository.findByEventStatusAndEventDateBetween(
+                EventStatus.PUBLISHED, now, until);
+
+        return events.stream()
+                .map(this::toResponseDto)
+                .toList();
     }
 }

@@ -20,6 +20,7 @@ import java.util.Map;
 public class EventController {
     private final EventService eventService;
 
+
     @PostMapping("create")
     public ResponseEntity<EventResponseDto> create(@Valid @RequestBody EventRequestDto requestDto, HttpSession httpSession){
         EventResponseDto responseDto=eventService.create(requestDto,httpSession);
@@ -55,6 +56,15 @@ public class EventController {
             HttpSession session) {
         return ResponseEntity.ok(eventService.getArchivedEvents(page, size, session));
     }
+    @GetMapping("/paused-events")
+    public ResponseEntity<Page<EventResponseDto>> getPausedEvents(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            HttpSession session) {
+        return ResponseEntity.ok(eventService.getPausedEvents(page, size, session));
+    }
+
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Map<String, Object>> delete(@PathVariable Long id, HttpSession session) {
         eventService.delete(id, session);
@@ -92,5 +102,11 @@ public class EventController {
             @RequestParam(defaultValue = "10") int size,
             HttpSession session) {
         return ResponseEntity.ok(eventService.getMyEvents(page, size, session));
+    }
+
+    @GetMapping("/upcoming")
+    public ResponseEntity<List<EventResponseDto>> getUpcomingEvents(
+            @RequestParam(defaultValue = "7") int days) {
+        return ResponseEntity.ok(eventService.getUpcomingEvents(days));
     }
 }
