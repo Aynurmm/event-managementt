@@ -37,14 +37,20 @@ export class Navbar {
     }
   }
 
-  logout() {
-    this.menuOpen = false;
-    this.http.post('http://localhost:8081/users/logout', {}, { withCredentials: true }).subscribe({
-      complete: () => this.clearAndRedirect(),
-      error: () => this.clearAndRedirect()
-    });
-  }
+logout() {
+  console.log('LOGOUT CLICKED');
 
+  const confirmLogout = confirm('Çıkış yapmak istediğinize emin misiniz?');
+
+  if (!confirmLogout) return;
+
+  this.menuOpen = false;
+
+  this.http.post('http://localhost:8081/users/logout', {}, { withCredentials: true }).subscribe({
+    complete: () => this.clearAndRedirect(),
+    error: () => this.clearAndRedirect()
+  });
+}
   private clearAndRedirect() {
     localStorage.clear();
     this.router.navigate(['/login']);

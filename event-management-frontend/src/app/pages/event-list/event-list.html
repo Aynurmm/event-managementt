@@ -35,9 +35,9 @@
         <h2 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:36px;font-weight:700;color:#131b2e;letter-spacing:-0.03em;margin-bottom:8px">Öne Çıkanlar</h2>
         <p style="font-family:'Inter',sans-serif;font-size:16px;color:#464554">Bu hafta kaçırmamanız gereken popüler etkinlikler.</p>
       </div>
-      <a routerLink="/events" style="display:flex;align-items:center;gap:4px;color:#4648d4;font-family:'Hanken Grotesk',sans-serif;font-size:14px;font-weight:600;text-decoration:none">
+      <!-- <a routerLink="/events" style="display:flex;align-items:center;gap:4px;color:#4648d4;font-family:'Hanken Grotesk',sans-serif;font-size:14px;font-weight:600;text-decoration:none">
         Tümünü Gör <span class="material-symbols-outlined" style="font-size:18px">east</span>
-      </a>
+      </a> -->
     </div>
 
     @if (upcomingEvents().length > 0) {
@@ -172,24 +172,7 @@
 </section>
 
 <!-- How It Works -->
-<section style="padding:80px 64px;background:#f2f3ff">
-  <div style="max-width:1280px;margin:0 auto;text-align:center">
-    <h2 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:36px;font-weight:700;color:#131b2e;letter-spacing:-0.03em;margin-bottom:64px">Nasıl Çalışır?</h2>
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:48px;position:relative">
-      <!-- Decorative line -->
-      <div style="position:absolute;top:48px;left:15%;right:15%;height:1px;background:linear-gradient(to right,transparent,#c7c4d7,transparent)"></div>
-      @for (step of howItWorks; track step.icon) {
-        <div style="display:flex;flex-direction:column;align-items:center;position:relative;z-index:1">
-          <div style="width:96px;height:96px;border-radius:50%;background:rgba(255,255,255,0.8);border:1px solid rgba(70,72,212,0.2);display:flex;align-items:center;justify-content:center;margin-bottom:24px;box-shadow:0 4px 16px rgba(0,0,0,0.05)">
-            <span class="material-symbols-outlined" style="font-size:40px;color:#4648d4;font-variation-settings:'FILL' 1">{{ step.icon }}</span>
-          </div>
-          <h3 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:22px;font-weight:700;color:#131b2e;margin-bottom:12px">{{ step.title }}</h3>
-          <p style="font-family:'Inter',sans-serif;font-size:15px;color:#464554;max-width:240px;line-height:1.6">{{ step.desc }}</p>
-        </div>
-      }
-    </div>
-  </div>
-</section>
+
 
 <style>
   @keyframes spin { to { transform: rotate(360deg); } }

@@ -14,14 +14,12 @@
            style="font-family:'Hanken Grotesk',sans-serif;font-size:14px;font-weight:600;letter-spacing:0.05em;color:#464554;text-decoration:none">
           Keşfet
         </a>
+        
         <a routerLink="/joined-events" routerLinkActive="nav-active"
            style="font-family:'Hanken Grotesk',sans-serif;font-size:14px;font-weight:600;letter-spacing:0.05em;color:#464554;text-decoration:none">
           Etkinliklerim
         </a>
-        <a routerLink="/my-events" routerLinkActive="nav-active"
-           style="font-family:'Hanken Grotesk',sans-serif;font-size:14px;font-weight:600;letter-spacing:0.05em;color:#464554;text-decoration:none">
-          Kontrol Paneli
-        </a>
+     
       }
     </div>
 
@@ -56,10 +54,10 @@
                  style="display:flex;align-items:center;gap:8px;padding:10px 16px;font-size:14px;color:#464554;text-decoration:none">
                 <span class="material-symbols-outlined" style="font-size:18px">person</span> Profil
               </a>
-              <a routerLink="/my-events" (click)="menuOpen=false"
+              <!-- <a routerLink="/my-events" (click)="menuOpen=false"
                  style="display:flex;align-items:center;gap:8px;padding:10px 16px;font-size:14px;color:#464554;text-decoration:none">
                 <span class="material-symbols-outlined" style="font-size:18px">dashboard</span> Kontrol Paneli
-              </a>
+              </a> -->
               <button (click)="logout()"
                       style="width:100%;display:flex;align-items:center;gap:8px;padding:10px 16px;font-size:14px;color:#ba1a1a;background:none;border:none;cursor:pointer">
                 <span class="material-symbols-outlined" style="font-size:18px">logout</span> Çıkış Yap

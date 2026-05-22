@@ -12,18 +12,25 @@
          style="font-family:'Hanken Grotesk',sans-serif;font-size:14px;font-weight:600;letter-spacing:0.05em;color:#464554;text-decoration:none;transition:color 0.2s">
         Keşfet
       </a>
+       <a routerLink="/my-events" routerLinkActive="nav-active"
+         style="font-family:'Hanken Grotesk',sans-serif;font-size:14px;font-weight:600;letter-spacing:0.05em;color:#464554;text-decoration:none;transition:color 0.2s">
+        Kontrol Paneli
+      </a>
       <a routerLink="/joined-events" routerLinkActive="nav-active"
          style="font-family:'Hanken Grotesk',sans-serif;font-size:14px;font-weight:600;letter-spacing:0.05em;color:#464554;text-decoration:none;transition:color 0.2s">
         Etkinliklerim
       </a>
-      <a routerLink="/my-events" routerLinkActive="nav-active"
-         style="font-family:'Hanken Grotesk',sans-serif;font-size:14px;font-weight:600;letter-spacing:0.05em;color:#464554;text-decoration:none;transition:color 0.2s">
-        Kontrol Paneli
-      </a>
+     
     </div>
 
     <!-- Actions -->
     <div style="display:flex;align-items:center;gap:16px">
+
+       <!-- Create button -->
+      <a routerLink="/events/create"
+         style="background:linear-gradient(135deg,#4648d4,#6063ee);color:#fff;padding:10px 20px;border-radius:999px;font-family:'Hanken Grotesk',sans-serif;font-size:14px;font-weight:600;letter-spacing:0.05em;text-decoration:none;white-space:nowrap;box-shadow:0 4px 14px rgba(70,72,212,0.3);transition:all 0.2s">
+        Etkinlik Oluştur
+      </a>
       <!-- Search -->
       <form (ngSubmit)="onSearch()" style="display:flex;align-items:center;background:#f2f3ff;border:1px solid #c7c4d7;border-radius:999px;padding:8px 16px;gap:8px">
         <span class="material-symbols-outlined" style="font-size:18px;color:#767586">search</span>
@@ -31,11 +38,7 @@
                style="background:transparent;border:none;outline:none;font-size:14px;color:#131b2e;width:140px;font-family:'Inter',sans-serif" />
       </form>
 
-      <!-- Create button -->
-      <a routerLink="/events/create"
-         style="background:linear-gradient(135deg,#4648d4,#6063ee);color:#fff;padding:10px 20px;border-radius:999px;font-family:'Hanken Grotesk',sans-serif;font-size:14px;font-weight:600;letter-spacing:0.05em;text-decoration:none;white-space:nowrap;box-shadow:0 4px 14px rgba(70,72,212,0.3);transition:all 0.2s">
-        Etkinlik Oluştur
-      </a>
+     
 
       <!-- Avatar + dropdown -->
       <div style="position:relative">
@@ -53,11 +56,9 @@
                style="display:flex;align-items:center;gap:8px;padding:10px 16px;font-size:14px;color:#464554;text-decoration:none;transition:color 0.2s">
               <span class="material-symbols-outlined" style="font-size:18px">person</span> Profil
             </a>
-            <a routerLink="/my-events" (click)="menuOpen=false"
-               style="display:flex;align-items:center;gap:8px;padding:10px 16px;font-size:14px;color:#464554;text-decoration:none;transition:color 0.2s">
-              <span class="material-symbols-outlined" style="font-size:18px">dashboard</span> Kontrol Paneli
-            </a>
-            <button (click)="logout()"
+           <button 
+  type="button"
+  (click)="logout(); $event.stopPropagation()"
                     style="width:100%;display:flex;align-items:center;gap:8px;padding:10px 16px;font-size:14px;color:#ba1a1a;background:none;border:none;cursor:pointer;transition:color 0.2s">
               <span class="material-symbols-outlined" style="font-size:18px">logout</span> Çıkış Yap
             </button>
