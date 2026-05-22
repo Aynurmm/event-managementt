@@ -8,8 +8,11 @@ interface EventResponseDto {
   title: string;
   description: string;
   location: string;
-  date: string;
-  capacity: number;
+  eventDate: string;
+  eventTime: string;
+  eventCategory: string;
+  eventStatus: string;
+  participantCount: number;
 }
 
 interface PageResponse {
@@ -41,6 +44,15 @@ export class EventSearch {
     });
   }
 
+  getCategoryLabel(category: string): string {
+    const map: Record<string, string> = {
+      MUSIC: '🎵 Müzik', SPORT: '⚽ Spor', TECHNOLOGY: '💻 Teknoloji',
+      ART: '🎨 Sanat', EDUCATION: '📚 Eğitim', FOOD: '🍕 Yemek',
+      BUSINESS: '💼 İş', OTHER: '📌 Diğer'
+    };
+    return map[category] ?? category;
+  }
+
   search(page: number = 0) {
     const keyword = this.searchQuery();
     this.activePage.set(page);
@@ -48,7 +60,7 @@ export class EventSearch {
 
     const url = `http://localhost:8081/event/search?keyword=${keyword}&page=${page}&size=9`;
 
-    this.http.get<PageResponse>(url, { withCredentials: true }).subscribe({
+    this.http.get<PageResponse>(url).subscribe({
       next: (res) => {
         this.events.set(res.content);
         this.pages.set(Array.from({ length: res.totalPages }, (_, i) => i));

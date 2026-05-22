@@ -62,13 +62,22 @@ public class ParticipationService {
 
 
         if (!event.getParticipants().contains(user)) {
-            throw new RuntimeException("You are not a participant of this event.");
+            throw new EventNotAvailableException("You are not a participant of this event.");
         }
 
         event.getParticipants().remove(user);
         eventRepository.save(event);
 
         return Map.of("success", true, "message", "Successfully left the event.");
+    }
+
+    public Map<String, Object> isJoined(Long eventId, HttpSession session) {
+        UserResponseDTO sessionUser = (UserResponseDTO) session.getAttribute("user");
+        Users user = userRepository.findById(sessionUser.getId())
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
+        Events event = eventRepository.findById(eventId)
+                .orElseThrow(() -> new EventNotFoundException("Event not found"));
+        return Map.of("joined", event.getParticipants().contains(user));
     }
 
     public Page<ParticipantResponseDTO> getParticipants(Long eventId, int page, int size, HttpSession session) {

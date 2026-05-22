@@ -19,6 +19,7 @@ public class EventResponseDto {
     private EventCategory eventCategory;
     private EventStatus eventStatus;
     private LocalDateTime createdAt;
+    private Long ownerId;
     private String ownerFullName;
     private int participantCount;
 }

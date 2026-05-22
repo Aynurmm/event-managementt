@@ -1,14 +1,9 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, computed } from '@angular/core';
 import { RouterModule } from '@angular/router';
-import { DatePipe, SlicePipe } from '@angular/common';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatIconModule } from '@angular/material/icon';
-import { MatButtonModule } from '@angular/material/button';
+import { DatePipe, CommonModule } from '@angular/common';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { ConfirmDialog } from '../confirm-dialog/confirm-dialog';
-import { CommonModule } from '@angular/common';
-
 
 interface EventResponseDto {
   id: number;
@@ -32,21 +27,112 @@ interface PageResponse {
 @Component({
   selector: 'app-my-events',
   standalone: true,
-  imports: [RouterModule, DatePipe, SlicePipe,CommonModule, MatMenuModule, MatIconModule, MatButtonModule,MatButtonModule, MatDialogModule],
+  imports: [RouterModule, DatePipe, CommonModule, MatDialogModule],
   templateUrl: './my-events.html',
   styleUrls: ['./my-events.css']
 })
 export class MyEvents {
   private dialog = inject(MatDialog);
-
   private http = inject(HttpClient);
-  events = signal<EventResponseDto[]>([]);
+
+  activeTab = signal<'published' | 'paused' | 'archived'>('published');
+  allEvents = signal<EventResponseDto[]>([]);
   pages = signal<number[]>([]);
   activePage = signal<number>(0);
   loading = signal<boolean>(false);
 
-  ngOnInit() {
-    this.getMyEvents(0);
+  publishedEvents = computed(() => this.allEvents().filter(e => e.eventStatus === 'PUBLISHED'));
+  pausedEvents    = computed(() => this.allEvents().filter(e => e.eventStatus === 'PAUSED'));
+  archivedEvents  = computed(() => this.allEvents().filter(e => e.eventStatus === 'ARCHIVED'));
+  totalParticipants = computed(() => this.allEvents().reduce((s, e) => s + e.participantCount, 0));
+
+  tabEvents = computed(() => {
+    const t = this.activeTab();
+    if (t === 'published') return this.publishedEvents();
+    if (t === 'paused')    return this.pausedEvents();
+    return this.archivedEvents();
+  });
+
+  ngOnInit() { this.getMyEvents(0); }
+
+  switchTab(tab: 'published' | 'paused' | 'archived') {
+    this.activeTab.set(tab);
+  }
+
+  getMyEvents(page: number = 0) {
+    this.activePage.set(page);
+    this.loading.set(true);
+    this.http.get<PageResponse>(
+      `http://localhost:8081/event/my-events?page=${page}&size=50`,
+      { withCredentials: true }
+    ).subscribe({
+      next: (res) => {
+        this.allEvents.set(res.content);
+        this.pages.set(Array.from({ length: res.totalPages }, (_, i) => i));
+        this.loading.set(false);
+      },
+      error: () => this.loading.set(false)
+    });
+  }
+
+  pause(id: number) {
+    const ref = this.dialog.open(ConfirmDialog, {
+      width: '460px',
+      data: { title: 'Etkinliği Duraklat', message: 'Bu etkinliği duraklatmak istiyor musunuz? Katılımcılar etkinliği göremeyecek.', confirmText: 'Evet, Duraklat', cancelText: 'İptal' }
+    });
+    ref.afterClosed().subscribe(result => {
+      if (result) {
+        this.http.patch(`http://localhost:8081/event/${id}/pause`, {}, { withCredentials: true })
+          .subscribe({ next: () => this.getMyEvents(this.activePage()) });
+      }
+    });
+  }
+
+  publish(id: number) {
+    const ref = this.dialog.open(ConfirmDialog, {
+      width: '460px',
+      data: { title: 'Etkinliği Yayımla', message: 'Bu etkinliği yeniden yayımlamak istiyor musunuz?', confirmText: 'Evet, Yayımla', cancelText: 'İptal' }
+    });
+    ref.afterClosed().subscribe(result => {
+      if (result) {
+        this.http.patch(`http://localhost:8081/event/${id}/publish`, {}, { withCredentials: true })
+          .subscribe({
+            next: () => this.getMyEvents(this.activePage()),
+            error: (err: any) => {
+              this.dialog.open(ConfirmDialog, {
+                width: '460px',
+                data: { title: 'Hata', message: err.error?.message || 'Tarihi geçmiş etkinlik yayımlanamaz.', confirmText: 'Tamam', hideCancel: true }
+              });
+            }
+          });
+      }
+    });
+  }
+
+  archive(id: number) {
+    const ref = this.dialog.open(ConfirmDialog, {
+      width: '460px',
+      data: { title: 'Etkinliği Arşivle', message: 'Bu etkinliği arşivlemek istiyor musunuz?', confirmText: 'Evet, Arşivle', cancelText: 'İptal' }
+    });
+    ref.afterClosed().subscribe(result => {
+      if (result) {
+        this.http.patch(`http://localhost:8081/event/${id}/archive`, {}, { withCredentials: true })
+          .subscribe({ next: () => this.getMyEvents(this.activePage()) });
+      }
+    });
+  }
+
+  deleteEvent(id: number) {
+    const ref = this.dialog.open(ConfirmDialog, {
+      width: '460px',
+      data: { title: 'Etkinliği Sil', message: 'Bu etkinliği silmek istediğinize emin misiniz? Bu işlem geri alınamaz.', confirmText: 'Evet, Sil', cancelText: 'İptal' }
+    });
+    ref.afterClosed().subscribe(result => {
+      if (result) {
+        this.http.delete(`http://localhost:8081/event/${id}`, { withCredentials: true })
+          .subscribe({ next: () => this.getMyEvents(this.activePage()) });
+      }
+    });
   }
 
   getCategoryEmoji(category: string): string {
@@ -57,117 +143,4 @@ export class MyEvents {
     };
     return map[category] ?? '📌';
   }
-getBadgeClass(category: string): string {
-  switch (category) {
-    case 'Müzik': return 'badge-music';
-    case 'Teknoloji': return 'badge-tech';
-    case 'Sanat': return 'badge-art';
-    case 'Spor': return 'badge-sport';
-    case 'Eğitim': return 'badge-education';
-    case 'Yemek': return 'badge-food';
-    case 'İş': return 'badge-business';
-    default: return 'badge-other';
-  }
-}
-
-getCategoryLabel(category: string): string {
-  const map: Record<string, string> = {
-    MUSIC: '🎵 Müzik',
-    SPORT: '⚽ Spor',
-    TECHNOLOGY: '💻 Teknoloji',
-    ART: '🎨 Sanat',
-    EDUCATION: '📚 Eğitim',
-    FOOD: '🍕 Yemek',
-    BUSINESS: '💼 İş',
-    OTHER: '📌 Diğer'
-  };
-  return map[category] ?? category;
-}
-
-
-  getMyEvents(page: number = 0) {
-    this.activePage.set(page);
-    this.loading.set(true);
-    this.http.get<PageResponse>(`http://localhost:8081/event/my-events?page=${page}&size=9`, { withCredentials: true }).subscribe({
-      next: (res) => {
-        this.events.set(res.content);
-        this.pages.set(Array.from({ length: res.totalPages }, (_, i) => i));
-        this.loading.set(false);
-      },
-      error: (err) => {
-        console.error('Error:', err);
-        this.loading.set(false);
-      }
-    });
-  }
-
-  publish(id: number) {
-    this.http.patch(`http://localhost:8081/event/${id}/publish`, {}, { withCredentials: true }).subscribe({
-      next: () => this.getMyEvents(this.activePage()),
-      error: (err) => console.error(err)
-    });
-  }
-
-  deleteEvent(id: number) {
-  const ref = this.dialog.open(ConfirmDialog, {
-    width: '400px',
-    data: {
-      title: 'Etkinliği sil',
-      message: 'Bu etkinliği silmek istediğinize emin misiniz? Bu işlem geri alınamaz.',
-      confirmText: 'Evet, sil',
-      cancelText: 'İptal'
-    }
-  });
-
-  ref.afterClosed().subscribe(result => {
-    if (result) {
-      this.http.delete(`http://localhost:8081/event/${id}`, { withCredentials: true }).subscribe({
-        next: () => this.getMyEvents(this.activePage()),
-        error: (err) => console.error(err)
-      });
-    }
-  });
-}
-
-archive(id: number) {
-  const ref = this.dialog.open(ConfirmDialog, {
-    width: '400px',
-    data: {
-      title: 'Etkinliği arşivle',
-      message: 'Bu etkinliği arşivlemek istediğinize emin misiniz?',
-      confirmText: 'Evet, arşivle',
-      cancelText: 'İptal'
-    }
-  });
-
-  ref.afterClosed().subscribe(result => {
-    if (result) {
-      this.http.patch(`http://localhost:8081/event/${id}/archive`, {}, { withCredentials: true }).subscribe({
-        next: () => this.getMyEvents(this.activePage()),
-        error: (err) => console.error(err)
-      });
-    }
-  });
-}
-
-pause(id: number) {
-  const ref = this.dialog.open(ConfirmDialog, {
-    width: '400px',
-    data: {
-      title: 'Etkinliği duraklat',
-      message: 'Bu etkinliği duraklatmak istediğinize emin misiniz?',
-      confirmText: 'Evet, duraklat',
-      cancelText: 'İptal'
-    }
-  });
-
-  ref.afterClosed().subscribe(result => {
-    if (result) {
-      this.http.patch(`http://localhost:8081/event/${id}/pause`, {}, { withCredentials: true }).subscribe({
-        next: () => this.getMyEvents(this.activePage()),
-        error: (err) => console.error(err)
-      });
-    }
-  });
-}
 }

@@ -42,6 +42,11 @@ public class ParticipationController {
         return ResponseEntity.ok(participationService.getParticipants(eventId, page, size, session));
     }
 
+    @GetMapping("/{eventId}/is-joined")
+    public ResponseEntity<Map<String, Object>> isJoined(@PathVariable Long eventId, HttpSession session) {
+        return ResponseEntity.ok(participationService.isJoined(eventId, session));
+    }
+
     @GetMapping("/joined-events")
     public ResponseEntity<Page<EventResponseDto>> getJoinedEvents(
             @RequestParam(defaultValue = "0") int page,

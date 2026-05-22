@@ -1,58 +1,178 @@
 @if (loading()) {
-  <p class="loading">Yükleniyor...</p>
+  <div style="min-height:100vh;display:flex;justify-content:center;align-items:center;background:#faf8ff">
+    <div style="width:40px;height:40px;border:3px solid #e2e7ff;border-top-color:#4648d4;border-radius:50%;animation:spin 0.8s linear infinite"></div>
+  </div>
 }
 
 @if (error()) {
-  <p class="error">{{ error() }}</p>
+  <div style="min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px;background:#faf8ff">
+    <span class="material-symbols-outlined" style="font-size:64px;color:#c7c4d7">event_busy</span>
+    <p style="font-size:18px;color:#464554">{{ error() }}</p>
+    <a routerLink="/events" style="color:#4648d4;font-family:'Hanken Grotesk',sans-serif;font-size:14px;font-weight:600;text-decoration:none;display:flex;align-items:center;gap:4px">
+      <span class="material-symbols-outlined" style="font-size:18px">arrow_back</span> Geri Dön
+    </a>
+  </div>
 }
 
 @if (event(); as e) {
-  <div class="detail-page">
-    <a routerLink="/events" class="back-btn">← Etkinliklere dön</a>
+  <div style="min-height:100vh;background:#faf8ff;padding:64px">
+    <div style="max-width:1280px;margin:0 auto">
 
-    <div class="detail-card">
-      <div class="card-hero">
-        <span class="hero-emoji">{{ getEmoji(e.eventCategory) }}</span>
+      <!-- Back link -->
+      <div style="margin-bottom:48px">
+        <a routerLink="/events" style="display:inline-flex;align-items:center;gap:6px;color:#464554;font-family:'Hanken Grotesk',sans-serif;font-size:14px;font-weight:600;text-decoration:none;transition:color 0.2s">
+          <span class="material-symbols-outlined" style="font-size:18px">arrow_back</span> Keşfet'e Dön
+        </a>
       </div>
 
-      <div class="card-content">
-        <div class="title-row">
-          <h1>{{ e.title }}</h1>
-          <span class="status {{ e.eventStatus.toLowerCase() }}">{{ e.eventStatus }}</span>
+      <div style="display:grid;grid-template-columns:1fr 380px;gap:32px;align-items:start">
+
+        <!-- Left: Main Content -->
+        <div style="display:flex;flex-direction:column;gap:32px">
+          <!-- Header -->
+          <div style="display:flex;flex-direction:column;gap:16px">
+            @if (e.eventStatus !== 'PUBLISHED') {
+              <div style="display:inline-flex;align-items:center;gap:8px;padding:6px 16px;border-radius:999px;background:rgba(164,59,47,0.1);color:#a43b2f;border:1px solid rgba(164,59,47,0.2);width:fit-content">
+                <span class="material-symbols-outlined" style="font-size:16px">info</span>
+                <span style="font-family:'Hanken Grotesk',sans-serif;font-size:12px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase">
+                  @if (e.eventStatus === 'PAUSED') { Duraklatıldı } @else { Arşivlendi }
+                </span>
+              </div>
+            }
+            <h1 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:48px;font-weight:800;color:#131b2e;letter-spacing:-0.04em;line-height:1.1">{{ e.title }}</h1>
+            <p style="font-family:'Inter',sans-serif;font-size:18px;color:#464554;line-height:1.6;max-width:640px">{{ e.description }}</p>
+          </div>
+
+          <!-- Info cards (bento) -->
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+            <!-- Date & Time -->
+            <div class="glass-panel" style="border-radius:16px;padding:32px;position:relative;overflow:hidden">
+              <div style="position:absolute;top:0;right:0;padding:24px;opacity:0.08">
+                <span class="material-symbols-outlined" style="font-size:80px;color:#4648d4">calendar_today</span>
+              </div>
+              <h3 style="font-family:'Hanken Grotesk',sans-serif;font-size:12px;font-weight:600;color:#767586;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:16px">TARİH &amp; SAAT</h3>
+              <div style="display:flex;align-items:flex-start;gap:16px">
+                <div style="background:#e2e7ff;border-radius:8px;padding:12px 16px;text-align:center;min-width:64px">
+                  <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:28px;font-weight:700;color:#4648d4;line-height:1">{{ e.eventDate | date:'dd' }}</div>
+                  <div style="font-family:'Hanken Grotesk',sans-serif;font-size:11px;font-weight:600;color:#767586;text-transform:uppercase;letter-spacing:0.05em">{{ e.eventDate | date:'MMM' }}</div>
+                </div>
+                <div>
+                  <p style="font-family:'Plus Jakarta Sans',sans-serif;font-size:22px;font-weight:700;color:#131b2e;margin-bottom:6px">{{ e.eventDate | date:'EEEE' }}</p>
+                  <p style="font-family:'Inter',sans-serif;font-size:14px;color:#464554;display:flex;align-items:center;gap:6px">
+                    <span class="material-symbols-outlined" style="font-size:16px">schedule</span>{{ e.eventTime }}
+                  </p>
+                </div>
+              </div>
+            </div>
+            <!-- Location -->
+            <div class="glass-panel" style="border-radius:16px;padding:32px;position:relative;overflow:hidden">
+              <div style="position:absolute;top:0;right:0;padding:24px;opacity:0.08">
+                <span class="material-symbols-outlined" style="font-size:80px;color:#4648d4">location_on</span>
+              </div>
+              <h3 style="font-family:'Hanken Grotesk',sans-serif;font-size:12px;font-weight:600;color:#767586;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:16px">KONUM</h3>
+              <p style="font-family:'Plus Jakarta Sans',sans-serif;font-size:22px;font-weight:700;color:#131b2e;margin-bottom:8px">{{ e.location }}</p>
+              <p style="font-family:'Inter',sans-serif;font-size:14px;color:#767586;display:flex;align-items:center;gap:4px">
+                <span class="material-symbols-outlined" style="font-size:16px">map</span> {{ e.location }}
+              </p>
+            </div>
+          </div>
+
+          <!-- Description section -->
+          <div style="border-top:1px solid rgba(199,196,215,0.3);padding-top:32px">
+            <h2 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:28px;font-weight:700;color:#131b2e;letter-spacing:-0.02em;margin-bottom:16px">Etkinlik Hakkında</h2>
+            <p style="font-family:'Inter',sans-serif;font-size:16px;color:#464554;line-height:1.8">{{ e.description }}</p>
+          </div>
+
+          <!-- Participants (owner only) -->
+          @if (isOwner() && participants().length > 0) {
+            <div style="border-top:1px solid rgba(199,196,215,0.3);padding-top:32px">
+              <button (click)="toggleParticipants()"
+                      style="display:flex;align-items:center;gap:8px;background:none;border:none;cursor:pointer;font-family:'Hanken Grotesk',sans-serif;font-size:14px;font-weight:600;color:#4648d4;margin-bottom:16px">
+                <span class="material-symbols-outlined" style="font-size:20px">group</span>
+                Katılımcıları {{ showParticipants() ? 'Gizle' : 'Gör' }} ({{ participants().length }} kişi)
+              </button>
+              @if (showParticipants()) {
+                <div style="display:flex;flex-direction:column;gap:12px">
+                  @for (p of participants(); track p.id) {
+                    <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;background:#f2f3ff;border-radius:12px">
+                      <div style="width:40px;height:40px;border-radius:50%;background:#4648d4;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0">
+                        {{ p.fullName[0] }}
+                      </div>
+                      <div>
+                        <p style="font-family:'Hanken Grotesk',sans-serif;font-size:14px;font-weight:600;color:#131b2e">{{ p.fullName }}</p>
+                        <p style="font-family:'Inter',sans-serif;font-size:13px;color:#767586">{{ p.email }}</p>
+                      </div>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          }
         </div>
 
-        <div class="info-grid">
-          <div class="info-item">
-            <span class="info-label">📍 Konum</span>
-            <span class="info-value">{{ e.location }}</span>
-          </div>
-          <div class="info-item">
-            <span class="info-label">📅 Tarih</span>
-            <span class="info-value">{{ e.eventDate | date:'dd MMM yyyy' }}</span>
-          </div>
-          <div class="info-item">
-            <span class="info-label">🕐 Saat</span>
-            <span class="info-value">{{ e.eventTime }}</span>
-          </div>
-          <div class="info-item">
-            <span class="info-label">👥 Katılımcı</span>
-            <span class="info-value">{{ e.participantCount }} kişi</span>
-          </div>
-          <div class="info-item">
-            <span class="info-label">📂 Kategori</span>
-            <span class="info-value">{{ e.eventCategory }}</span>
-          </div>
-          <div class="info-item">
-            <span class="info-label">👤 Düzenleyen</span>
-            <span class="info-value">{{ e.ownerFullName }}</span>
-          </div>
-        </div>
+        <!-- Right: Sidebar -->
+        <div style="position:sticky;top:32px;display:flex;flex-direction:column;gap:20px">
 
-        <div class="description-section">
-          <h3>Açıklama</h3>
-          <p>{{ e.description }}</p>
+          <!-- Action Card -->
+          <div class="glass-panel" style="border-radius:20px;padding:32px;display:flex;flex-direction:column;gap:20px">
+            <div>
+              <p style="font-family:'Hanken Grotesk',sans-serif;font-size:12px;font-weight:600;color:#767586;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px">KATILIM DURUMU</p>
+              <div style="display:flex;align-items:baseline;gap:8px">
+                <span style="font-family:'Plus Jakarta Sans',sans-serif;font-size:48px;font-weight:800;color:#131b2e;letter-spacing:-0.04em">{{ e.participantCount }}</span>
+                <span style="font-family:'Inter',sans-serif;font-size:16px;color:#464554">katılımcı</span>
+              </div>
+              <!-- Progress bar placeholder -->
+              <div style="width:100%;background:#e2e7ff;border-radius:999px;height:6px;margin-top:12px;overflow:hidden">
+                <div style="background:#4648d4;height:6px;border-radius:999px;width:60%"></div>
+              </div>
+            </div>
+
+            @if (!isOwner() && e.eventStatus === 'PUBLISHED') {
+              @if (!joined()) {
+                <button (click)="join()" [disabled]="joinLoading()"
+                        style="width:100%;padding:16px;background:linear-gradient(135deg,#4648d4,#6063ee);color:#fff;border:none;border-radius:12px;font-family:'Hanken Grotesk',sans-serif;font-size:14px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 14px rgba(70,72,212,0.4);transition:all 0.2s">
+                  {{ joinLoading() ? 'İşleniyor...' : 'ETKİNLİĞE KATIL' }}
+                  @if (!joinLoading()) {
+                    <span class="material-symbols-outlined" style="font-size:18px">arrow_forward</span>
+                  }
+                </button>
+              } @else {
+                <button (click)="leave()" [disabled]="joinLoading()"
+                        style="width:100%;padding:16px;background:#fff;color:#a43b2f;border:2px solid #a43b2f;border-radius:12px;font-family:'Hanken Grotesk',sans-serif;font-size:14px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all 0.2s">
+                  {{ joinLoading() ? 'İşleniyor...' : 'ETKİNLİKTEN AYRIL' }}
+                </button>
+              }
+              <p style="font-family:'Inter',sans-serif;font-size:13px;color:#767586;text-align:center">Ücretsiz iptal seçeneği mevcut.</p>
+            }
+
+            @if (isOwner()) {
+              <a [routerLink]="['/events/edit', e.id]"
+                 style="width:100%;padding:16px;background:linear-gradient(135deg,#4648d4,#6063ee);color:#fff;border-radius:12px;font-family:'Hanken Grotesk',sans-serif;font-size:14px;font-weight:600;letter-spacing:0.05em;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 14px rgba(70,72,212,0.3)">
+                <span class="material-symbols-outlined" style="font-size:18px">edit</span> Etkinliği Düzenle
+              </a>
+            }
+          </div>
+
+          <!-- Organizer Card -->
+          <div style="padding:24px;border-radius:16px;border:1px solid rgba(199,196,215,0.4);background:#fff">
+            <h3 style="font-family:'Hanken Grotesk',sans-serif;font-size:12px;font-weight:600;color:#767586;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:20px">ORGANİZATÖR</h3>
+            <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px">
+              <div style="width:56px;height:56px;border-radius:50%;background:#e2e7ff;color:#4648d4;display:flex;align-items:center;justify-content:center;font-family:'Plus Jakarta Sans',sans-serif;font-size:22px;font-weight:700;flex-shrink:0">
+                {{ e.ownerFullName[0] }}
+              </div>
+              <div>
+                <p style="font-family:'Plus Jakarta Sans',sans-serif;font-size:20px;font-weight:700;color:#131b2e;letter-spacing:-0.02em">{{ e.ownerFullName }}</p>
+              </div>
+            </div>
+            <p style="font-family:'Inter',sans-serif;font-size:13px;color:#767586;text-align:center">Etkinlik organizatörü</p>
+          </div>
+
         </div>
       </div>
     </div>
   </div>
 }
+
+<style>
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>

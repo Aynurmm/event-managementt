@@ -1,70 +1,122 @@
-<div class="profile-page">
+<div style="min-height:100vh;background:#faf8ff;padding:64px;display:grid;grid-template-columns:320px 1fr;gap:32px;align-items:start">
 
   <!-- Sidebar -->
-  <div class="sidebar">
-    <div class="user-info">
-      <div class="avatar">{{ getUserInitials() }}</div>
-      <h3>{{ userName() }}</h3>
+  <div style="position:sticky;top:32px;display:flex;flex-direction:column;gap:20px">
+    <!-- User Card -->
+    <div class="glass-panel" style="border-radius:20px;padding:32px;text-align:center">
+      <div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,#4648d4,#6063ee);color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Plus Jakarta Sans',sans-serif;font-size:28px;font-weight:800;margin:0 auto 16px">
+        {{ getUserInitials() }}
+      </div>
+      <h3 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:22px;font-weight:700;color:#131b2e;letter-spacing:-0.02em;margin-bottom:6px">{{ userName() }}</h3>
+      <p style="font-family:'Inter',sans-serif;font-size:14px;color:#767586">{{ userEmail() }}</p>
     </div>
 
-    <nav class="sidebar-menu">
-      <button [class.active]="activeTab() === 'archived'" (click)="switchTab('archived')">
-        🗄️ Arşivlenen
+    <!-- Nav -->
+    <div class="glass-card" style="border-radius:16px;padding:8px;display:flex;flex-direction:column;gap:4px">
+      <button (click)="switchTab('paused')"
+              [style.background]="activeTab() === 'paused' ? '#eaedff' : 'transparent'"
+              [style.color]="activeTab() === 'paused' ? '#4648d4' : '#464554'"
+              style="width:100%;padding:14px 16px;border:none;border-radius:12px;font-family:'Hanken Grotesk',sans-serif;font-size:14px;font-weight:600;cursor:pointer;text-align:left;display:flex;align-items:center;gap:10px;transition:all 0.2s">
+        <span class="material-symbols-outlined" style="font-size:20px">pause_circle</span>
+        Duraklatılanlar
       </button>
-      <button [class.active]="activeTab() === 'paused'" (click)="switchTab('paused')">
-        ⏸️ Duraklatılan
+      <button (click)="switchTab('archived')"
+              [style.background]="activeTab() === 'archived' ? '#eaedff' : 'transparent'"
+              [style.color]="activeTab() === 'archived' ? '#4648d4' : '#464554'"
+              style="width:100%;padding:14px 16px;border:none;border-radius:12px;font-family:'Hanken Grotesk',sans-serif;font-size:14px;font-weight:600;cursor:pointer;text-align:left;display:flex;align-items:center;gap:10px;transition:all 0.2s">
+        <span class="material-symbols-outlined" style="font-size:20px">inventory_2</span>
+        Arşivlenenler
       </button>
-    </nav>
+    </div>
   </div>
 
   <!-- Content -->
-  <div class="content">
-    <h2>{{ activeTab() === 'archived' ? 'Arşivlenen Etkinlikler' : 'Duraklatılan Etkinlikler' }}</h2>
-    <p class="subtitle">{{ events().length }} etkinlik</p>
+  <div style="display:flex;flex-direction:column;gap:24px">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:32px;font-weight:800;color:#131b2e;letter-spacing:-0.03em">
+        {{ activeTab() === 'archived' ? 'Arşivlenen Etkinlikler' : 'Duraklatılan Etkinlikler' }}
+      </h2>
+      <span style="background:#eaedff;color:#4648d4;padding:4px 14px;border-radius:999px;font-family:'Hanken Grotesk',sans-serif;font-size:13px;font-weight:600">
+        {{ events().length }}
+      </span>
+    </div>
 
     @if (loading()) {
-      <p class="loading">Yükleniyor...</p>
+      <div style="display:flex;justify-content:center;padding:80px">
+        <div style="width:40px;height:40px;border:3px solid #e2e7ff;border-top-color:#4648d4;border-radius:50%;animation:spin 0.8s linear infinite"></div>
+      </div>
     }
 
     @if (!loading() && events().length === 0) {
-      <p class="empty">{{ activeTab() === 'archived' ? 'Arşivlenmiş etkinlik yok.' : 'Duraklatılmış etkinlik yok.' }}</p>
+      <div style="text-align:center;padding:80px;background:rgba(255,255,255,0.7);border:1px solid rgba(255,255,255,0.4);border-radius:16px;backdrop-filter:blur(16px)">
+        <span class="material-symbols-outlined" style="font-size:64px;color:#c7c4d7;display:block;margin-bottom:16px">
+          {{ activeTab() === 'archived' ? 'inventory_2' : 'pause_circle' }}
+        </span>
+        <p style="font-size:16px;color:#767586">{{ activeTab() === 'archived' ? 'Arşivlenmiş etkinlik yok.' : 'Duraklatılmış etkinlik yok.' }}</p>
+      </div>
     }
 
-    <div class="events-grid">
+    <div style="display:flex;flex-direction:column;gap:16px">
       @for (event of events(); track event.id) {
-        <div class="event-card">
-          <div class="card-img">{{ getCategoryEmoji(event.eventCategory) }}</div>
-          <div class="card-body">
-            <h3>{{ event.title }}</h3>
-            <div class="card-meta">
-              <span>📍 {{ event.location }}</span>
-              <span>📅 {{ event.eventDate | date:'dd MMM yyyy' }}</span>
-              <span>👥 {{ event.participantCount }} katılımcı</span>
+        <div class="glass-card" style="border-radius:16px;padding:24px;display:flex;justify-content:space-between;align-items:center;gap:24px">
+          <div style="flex:1;min-width:0">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
+              @if (activeTab() === 'paused') {
+                <span style="background:rgba(164,59,47,0.12);color:#a43b2f;padding:4px 12px;border-radius:999px;font-family:'Hanken Grotesk',sans-serif;font-size:12px;font-weight:600;display:flex;align-items:center;gap:4px">
+                  <span style="width:6px;height:6px;border-radius:50%;background:#a43b2f;display:inline-block"></span>Duraklatıldı
+                </span>
+              } @else {
+                <span style="background:rgba(118,117,134,0.15);color:#767586;padding:4px 12px;border-radius:999px;font-family:'Hanken Grotesk',sans-serif;font-size:12px;font-weight:600;display:flex;align-items:center;gap:4px">
+                  <span class="material-symbols-outlined" style="font-size:12px">inventory_2</span>Arşivlendi
+                </span>
+              }
+              <span style="font-family:'Hanken Grotesk',sans-serif;font-size:13px;color:#767586">{{ event.eventDate | date:'dd MMM yyyy' }}</span>
             </div>
-            <p class="card-desc">{{ event.description | slice:0:80 }}...</p>
-           <div class="card-footer">
-  <span class="badge">{{ event.eventCategory }}</span>
-  <span class="status {{ event.eventStatus.toLowerCase() }}">{{ event.eventStatus }}</span>
+            <h3 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:22px;font-weight:700;color:#131b2e;letter-spacing:-0.02em;margin-bottom:6px">{{ event.title }}</h3>
+            <div style="display:flex;gap:16px;font-family:'Inter',sans-serif;font-size:13px;color:#767586">
+              <span style="display:flex;align-items:center;gap:4px">
+                <span class="material-symbols-outlined" style="font-size:14px">location_on</span>{{ event.location }}
+              </span>
+              <span style="display:flex;align-items:center;gap:4px">
+                <span class="material-symbols-outlined" style="font-size:14px">group</span>{{ event.participantCount }} katılımcı
+              </span>
+            </div>
+          </div>
 
-  @if (activeTab() === 'archived') {
-    <button class="btn-action" (click)="unarchive(event.id)">Arşivden Çıkar</button>
-  }
-  @if (activeTab() === 'paused') {
-    <button class="btn-action" (click)="publish(event.id)">Yeniden Yayımla</button>
-  }
-</div>
+          <div style="display:flex;gap:8px;flex-shrink:0">
+            @if (activeTab() === 'paused') {
+              <button (click)="publish(event.id)"
+                      style="padding:10px 16px;background:#eaedff;color:#4648d4;border:none;border-radius:8px;font-family:'Hanken Grotesk',sans-serif;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap;transition:all 0.2s">
+                <span class="material-symbols-outlined" style="font-size:16px">play_circle</span>Yayımla
+              </button>
+              <button (click)="archive(event.id)"
+                      style="padding:10px 16px;background:#f2f3ff;color:#464554;border:1px solid #c7c4d7;border-radius:8px;font-family:'Hanken Grotesk',sans-serif;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap;transition:all 0.2s">
+                <span class="material-symbols-outlined" style="font-size:16px">archive</span>Arşivle
+              </button>
+            } @else {
+              <button (click)="unarchive(event.id)"
+                      style="padding:10px 16px;background:#eaedff;color:#4648d4;border:none;border-radius:8px;font-family:'Hanken Grotesk',sans-serif;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap;transition:all 0.2s">
+                <span class="material-symbols-outlined" style="font-size:16px">play_circle</span>Yeniden Yayımla
+              </button>
+            }
           </div>
         </div>
       }
     </div>
 
-    <div class="pagination">
-      @for (page of pages(); track page) {
-        <button [class.active]="page === activePage()" (click)="loadEvents(page)">
-          {{ page + 1 }}
-        </button>
-      }
-    </div>
+    @if (pages().length > 1) {
+      <div style="display:flex;justify-content:center;gap:8px">
+        @for (page of pages(); track page) {
+          <button (click)="loadEvents(page)"
+                  [style.background]="page === activePage() ? '#4648d4' : '#f2f3ff'"
+                  [style.color]="page === activePage() ? '#fff' : '#131b2e'"
+                  style="width:40px;height:40px;border:1px solid #c7c4d7;border-radius:8px;font-family:'Hanken Grotesk',sans-serif;font-size:14px;font-weight:600;cursor:pointer">
+            {{ page + 1 }}
+          </button>
+        }
+      </div>
+    }
   </div>
 
 </div>
+<style>@keyframes spin { to { transform: rotate(360deg); } }</style>

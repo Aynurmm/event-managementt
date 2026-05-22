@@ -41,6 +41,13 @@ public class SessionFilter implements Filter {
             }
         }
 
+        // Allow public read-only event browsing without login
+        if (isAuth && "GET".equalsIgnoreCase(req.getMethod())) {
+            if (urlPath.equals("/event") || urlPath.equals("/event/search") || urlPath.equals("/event/upcoming")) {
+                isAuth = false;
+            }
+        }
+
         String ipAddress = getClientIp(req);
         String userAgent = req.getHeader("User-Agent");
         String method = req.getMethod();

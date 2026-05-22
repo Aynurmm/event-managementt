@@ -3,6 +3,7 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-register',
@@ -13,28 +14,37 @@ import { HttpClient } from '@angular/common/http';
 export class Register {
   private http = inject(HttpClient);
   registerForm: FormGroup;
+  showPw = false;
+  loading = false;
+  errorMsg = '';
 
-  constructor(private fb: FormBuilder) {
+  constructor(private fb: FormBuilder, private router: Router) {
     this.registerForm = this.fb.group({
       fullName: ['', [Validators.required]],
       email: ['', [Validators.required, Validators.email]],
-      phone: [''],
+      phone: ['', [Validators.pattern(/^[0-9]{10,15}$/)]],
       password: ['', [Validators.required, Validators.minLength(6)]]
     });
   }
 
   onSubmit() {
-    if (this.registerForm.valid) {
-      this.http.post('http://localhost:8081/users/register', this.registerForm.value,
-        { withCredentials: true }).subscribe({
-        next: (response) => {
-          alert('Kayıt başarılı! Giriş yapabilirsiniz.');
-          window.location.href = '/';
+    if (this.registerForm.invalid) return;
+    this.loading = true;
+    this.errorMsg = '';
+    const formValue = { ...this.registerForm.value };
+    if (!formValue.phone || formValue.phone.trim() === '') {
+      formValue.phone = null;
+    }
+    this.http.post('http://localhost:8081/users/register', formValue, { withCredentials: true })
+      .subscribe({
+        next: () => {
+          this.loading = false;
+          this.router.navigate(['/login']);
         },
-        error: (error) => {
-          alert('Kayıt başarısız: ' + error.error.message);
+        error: (err) => {
+          this.loading = false;
+          this.errorMsg = err.error?.message || 'Kayıt başarısız.';
         }
       });
-    }
   }
 }

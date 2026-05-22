@@ -1,36 +1,52 @@
 import { Component } from '@angular/core';
-import { MatToolbarModule } from '@angular/material/toolbar';
-import { MatButtonModule } from '@angular/material/button';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatIconModule } from '@angular/material/icon';
 import { RouterModule } from '@angular/router';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { HttpClient } from '@angular/common/http';
+
 @Component({
   selector: 'app-navbar',
   standalone: true,
- imports: [MatToolbarModule,
-   MatButtonModule,
-    MatMenuModule,
-    MatIconModule, 
-    RouterModule,
-     FormsModule
-    ],
+  imports: [RouterModule, FormsModule],
   templateUrl: './navbar.html',
   styleUrls: ['./navbar.css']
 })
 export class Navbar {
-  constructor(private router: Router) {}
-logout() {
-  sessionStorage.removeItem('user');
-  localStorage.removeItem('user');
-  this.router.navigate(['/login']);
-}
   searchQuery = '';
+  menuOpen = false;
 
-onSearch() {
-  if (this.searchQuery.trim()) {
-    this.router.navigate(['/search'], { queryParams: { q: this.searchQuery } });
+  constructor(private router: Router, private http: HttpClient) {}
+
+  getUserInitials(): string {
+    const name = localStorage.getItem('fullName') || '';
+    return name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) || 'U';
   }
-}
+
+  getFullName(): string {
+    return localStorage.getItem('fullName') || 'Kullanıcı';
+  }
+
+  toggleMenu() {
+    this.menuOpen = !this.menuOpen;
+  }
+
+  onSearch() {
+    if (this.searchQuery.trim()) {
+      this.router.navigate(['/search'], { queryParams: { q: this.searchQuery } });
+      this.searchQuery = '';
+    }
+  }
+
+  logout() {
+    this.menuOpen = false;
+    this.http.post('http://localhost:8081/users/logout', {}, { withCredentials: true }).subscribe({
+      complete: () => this.clearAndRedirect(),
+      error: () => this.clearAndRedirect()
+    });
+  }
+
+  private clearAndRedirect() {
+    localStorage.clear();
+    this.router.navigate(['/login']);
+  }
 }

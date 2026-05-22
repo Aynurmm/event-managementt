@@ -1,0 +1,104 @@
+<!-- Smart Navbar: shows login/register when not logged in, user menu when logged in -->
+<nav style="background:rgba(250,248,255,0.8);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,0.4);box-shadow:0 1px 3px rgba(0,0,0,0.05);position:sticky;top:0;z-index:50;width:100%">
+  <div style="display:flex;justify-content:space-between;align-items:center;max-width:1280px;margin:0 auto;padding:0 64px;height:80px">
+
+    <!-- Brand -->
+    <a routerLink="/events" style="font-family:'Plus Jakarta Sans',sans-serif;font-size:28px;font-weight:800;color:#4648d4;letter-spacing:-0.02em;text-decoration:none">
+      EtkinlikPlan
+    </a>
+
+    <!-- Nav Links (only when logged in) -->
+    <div style="display:flex;align-items:center;gap:32px">
+      @if (isLoggedIn) {
+        <a routerLink="/events" routerLinkActive="nav-active" [routerLinkActiveOptions]="{exact:true}"
+           style="font-family:'Hanken Grotesk',sans-serif;font-size:14px;font-weight:600;letter-spacing:0.05em;color:#464554;text-decoration:none">
+          Keşfet
+        </a>
+        <a routerLink="/joined-events" routerLinkActive="nav-active"
+           style="font-family:'Hanken Grotesk',sans-serif;font-size:14px;font-weight:600;letter-spacing:0.05em;color:#464554;text-decoration:none">
+          Etkinliklerim
+        </a>
+        <a routerLink="/my-events" routerLinkActive="nav-active"
+           style="font-family:'Hanken Grotesk',sans-serif;font-size:14px;font-weight:600;letter-spacing:0.05em;color:#464554;text-decoration:none">
+          Kontrol Paneli
+        </a>
+      }
+    </div>
+
+    <!-- Actions -->
+    <div style="display:flex;align-items:center;gap:16px">
+      <!-- Search -->
+      <form (ngSubmit)="onSearch()" style="display:flex;align-items:center;background:#f2f3ff;border:1px solid #c7c4d7;border-radius:999px;padding:8px 16px;gap:8px">
+        <span class="material-symbols-outlined" style="font-size:18px;color:#767586">search</span>
+        <input [(ngModel)]="searchQuery" name="q" type="text" placeholder="Etkinlik ara..."
+               style="background:transparent;border:none;outline:none;font-size:14px;color:#131b2e;width:140px;font-family:'Inter',sans-serif" />
+      </form>
+
+      @if (isLoggedIn) {
+        <!-- Create button -->
+        <a routerLink="/events/create"
+           style="background:linear-gradient(135deg,#4648d4,#6063ee);color:#fff;padding:10px 20px;border-radius:999px;font-family:'Hanken Grotesk',sans-serif;font-size:14px;font-weight:600;letter-spacing:0.05em;text-decoration:none;white-space:nowrap;box-shadow:0 4px 14px rgba(70,72,212,0.3)">
+          Etkinlik Oluştur
+        </a>
+
+        <!-- Avatar dropdown -->
+        <div style="position:relative">
+          <button (click)="toggleMenu()"
+                  style="width:40px;height:40px;border-radius:50%;background:#4648d4;color:#fff;border:none;font-weight:700;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center">
+            {{ getUserInitials() }}
+          </button>
+          @if (menuOpen) {
+            <div style="position:absolute;right:0;top:48px;background:#fff;border:1px solid #c7c4d7;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,0.12);width:200px;padding:8px 0;z-index:100">
+              <div style="padding:12px 16px;border-bottom:1px solid #f2f3ff">
+                <p style="font-size:14px;font-weight:600;color:#131b2e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ getFullName() }}</p>
+              </div>
+              <a routerLink="/profile" (click)="menuOpen=false"
+                 style="display:flex;align-items:center;gap:8px;padding:10px 16px;font-size:14px;color:#464554;text-decoration:none">
+                <span class="material-symbols-outlined" style="font-size:18px">person</span> Profil
+              </a>
+              <a routerLink="/my-events" (click)="menuOpen=false"
+                 style="display:flex;align-items:center;gap:8px;padding:10px 16px;font-size:14px;color:#464554;text-decoration:none">
+                <span class="material-symbols-outlined" style="font-size:18px">dashboard</span> Kontrol Paneli
+              </a>
+              <button (click)="logout()"
+                      style="width:100%;display:flex;align-items:center;gap:8px;padding:10px 16px;font-size:14px;color:#ba1a1a;background:none;border:none;cursor:pointer">
+                <span class="material-symbols-outlined" style="font-size:18px">logout</span> Çıkış Yap
+              </button>
+            </div>
+          }
+        </div>
+      } @else {
+        <!-- Guest buttons -->
+        <a routerLink="/login"
+           style="font-family:'Hanken Grotesk',sans-serif;font-size:14px;font-weight:600;color:#4648d4;text-decoration:none;padding:10px 20px;border:1.5px solid rgba(70,72,212,0.3);border-radius:999px;transition:all 0.2s">
+          Giriş Yap
+        </a>
+        <a routerLink="/register"
+           style="background:linear-gradient(135deg,#4648d4,#6063ee);color:#fff;padding:10px 20px;border-radius:999px;font-family:'Hanken Grotesk',sans-serif;font-size:14px;font-weight:600;letter-spacing:0.05em;text-decoration:none;box-shadow:0 4px 14px rgba(70,72,212,0.3)">
+          Kayıt Ol
+        </a>
+      }
+    </div>
+  </div>
+</nav>
+
+<router-outlet></router-outlet>
+
+<footer style="background:#fff;border-top:1px solid #c7c4d7;padding:48px 64px">
+  <div style="max-width:1280px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px">
+    <div>
+      <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:24px;font-weight:800;color:#131b2e;margin-bottom:8px">EtkinlikPlan</div>
+      <p style="font-family:'Inter',sans-serif;font-size:14px;color:#767586">© 2026 EtkinlikPlan. Tüm hakları saklıdır.</p>
+    </div>
+    <div style="display:flex;gap:24px;flex-wrap:wrap">
+      <a href="#" style="font-family:'Hanken Grotesk',sans-serif;font-size:14px;color:#767586;text-decoration:none">Gizlilik Politikası</a>
+      <a href="#" style="font-family:'Hanken Grotesk',sans-serif;font-size:14px;color:#767586;text-decoration:none">Kullanım Şartları</a>
+      <a href="#" style="font-family:'Hanken Grotesk',sans-serif;font-size:14px;color:#767586;text-decoration:none">Yardım Merkezi</a>
+      <a href="#" style="font-family:'Hanken Grotesk',sans-serif;font-size:14px;color:#767586;text-decoration:none">İletişim</a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .nav-active { color: #4648d4 !important; font-weight: 700 !important; }
+</style>

@@ -3,7 +3,6 @@ import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { map, catchError, of } from 'rxjs';
 
-
 export const authGuard: CanActivateFn = (route, state) => {
   const http = inject(HttpClient);
   const router = inject(Router);
@@ -12,7 +11,7 @@ export const authGuard: CanActivateFn = (route, state) => {
     map(() => true),
     catchError(() => {
       localStorage.clear();
-      router.navigate(['/login']);
+      router.navigate(['/login'], { queryParams: { returnUrl: state.url } });
       return of(false);
     })
   );

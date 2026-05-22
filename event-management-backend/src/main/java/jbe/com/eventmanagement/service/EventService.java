@@ -51,6 +51,9 @@ public class EventService {
     public EventResponseDto getById(Long id) {
         Events event = repository.findById(id)
                 .orElseThrow(() -> new EventNotFoundException("Event not found"));
+        if (event.getEventStatus() == EventStatus.DELETED) {
+            throw new EventNotFoundException("Event not found");
+        }
         return toResponseDto(event);
     }
 
@@ -167,6 +170,7 @@ public class EventService {
 
     private EventResponseDto toResponseDto(Events event) {
         EventResponseDto dto = model.map(event, EventResponseDto.class);
+        dto.setOwnerId(event.getOwner().getId());
         dto.setOwnerFullName(event.getOwner().getFullName());
         dto.setParticipantCount(event.getParticipants().size());
         return dto;

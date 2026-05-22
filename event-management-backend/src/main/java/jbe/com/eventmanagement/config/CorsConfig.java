@@ -13,7 +13,7 @@ public class CorsConfig {
             @Override
             public void addCorsMappings(CorsRegistry registry) {
                 registry.addMapping("/**")
-                        .allowedOrigins("http://localhost:4201") // Angular portu
+                        .allowedOrigins("http://localhost:4200", "http://localhost:4201")
                         .allowedMethods("*")
                         .allowCredentials(true);
             }

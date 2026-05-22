@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { RouterModule } from '@angular/router';
-import { DatePipe, SlicePipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { ConfirmDialog } from '../confirm-dialog/confirm-dialog';
 
@@ -28,7 +28,7 @@ interface PageResponse {
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [RouterModule, DatePipe, SlicePipe, MatDialogModule],
+  imports: [RouterModule, DatePipe, MatDialogModule],
   templateUrl: './profile.html',
   styleUrls: ['./profile.css']
 })
@@ -36,17 +36,18 @@ export class Profile {
   private http = inject(HttpClient);
   private dialog = inject(MatDialog);
 
-  activeTab = signal<string>('archived');
+  activeTab = signal<string>('paused');
   events = signal<EventResponseDto[]>([]);
   pages = signal<number[]>([]);
   activePage = signal<number>(0);
   loading = signal(false);
   userName = signal('');
+  userEmail = signal('');
 
   ngOnInit() {
-    const user = JSON.parse(localStorage.getItem('user') || '{}');
-    this.userName.set(user.fullName || user.name || 'Kullanıcı');
-    this.switchTab('archived');
+    this.userName.set(localStorage.getItem('fullName') || 'Kullanıcı');
+    this.userEmail.set(localStorage.getItem('email') || '');
+    this.switchTab('paused');
   }
 
   switchTab(tab: string) {
@@ -115,6 +116,19 @@ export class Profile {
             });
           }
         });
+      }
+    });
+  }
+
+  archive(id: number) {
+    const ref = this.dialog.open(ConfirmDialog, {
+      width: '400px',
+      data: { title: 'Arşivle', message: 'Bu etkinliği arşivlemek istiyor musunuz?', confirmText: 'Evet, arşivle', cancelText: 'İptal' }
+    });
+    ref.afterClosed().subscribe(result => {
+      if (result) {
+        this.http.patch(`http://localhost:8081/event/${id}/archive`, {}, { withCredentials: true })
+          .subscribe({ next: () => this.loadEvents(this.activePage()) });
       }
     });
   }
